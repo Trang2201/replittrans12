@@ -151,48 +151,37 @@ export function GiayToPanel() {
               groupMap.get(key)!.push(g);
             }
             return (
-              <div className="min-w-[900px] space-y-3">
-                <div className="grid grid-cols-[2fr_1fr_100px_130px_120px_1fr_90px] gap-x-4 items-center px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900">
-                  {["Tên người lái", "Xe", "Biển số", "Loại giấy tờ", "Trạng thái", "Ghi chú", "File"].map((h, i) => (
+              <div className="min-w-[860px] space-y-3">
+                <div className="grid grid-cols-[120px_75px_1fr_130px_120px_1fr_85px] gap-x-4 items-center px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900">
+                  {["Mã đơn thuê", "Mã GT", "Người lái", "Loại giấy tờ", "Trạng thái", "Ghi chú", "File"].map((h, i) => (
                     <span key={i} className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide whitespace-nowrap">{h}</span>
                   ))}
                 </div>
                 {Array.from(groupMap.entries()).map(([key, items]) => {
                   const rep = items[0];
-                  const maDon = rep.id_don ? `DH${String(rep.id_don).padStart(5, "0")}` : "Chưa có đơn thuê";
-                  const pendingCount = items.filter((g: any) => g.trang_thai === "cho_duyet").length;
+                  const maDon = rep.id_don ? `DH${String(rep.id_don).padStart(5, "0")}` : "—";
                   return (
-                    <div key={key} className="space-y-1.5">
-                      <div className="flex items-center gap-3 px-4 py-2 rounded-lg bg-gray-50 dark:bg-gray-800/70 border border-gray-200 dark:border-gray-700">
-                        {rep.id_don ? (
-                          <button
-                            className="text-xs font-bold text-primary hover:text-primary/70 transition-colors whitespace-nowrap"
-                            onClick={() => setLocation(`/admin/orders/${rep.id_don}`)}>
-                            {maDon}
-                          </button>
-                        ) : (
-                          <span className="text-xs font-semibold text-gray-400">{maDon}</span>
-                        )}
-                        {rep.ten_xe && <span className="text-sm text-gray-600 dark:text-gray-400 truncate">{rep.ten_xe}{rep.bien_so ? ` · ${rep.bien_so}` : ""}</span>}
-                        <span className="ml-auto flex items-center gap-2 shrink-0">
-                          {pendingCount > 0 && (
-                            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400">
-                              {pendingCount} chờ duyệt
-                            </span>
-                          )}
-                          <span className="text-xs text-gray-400">{items.length} giấy tờ</span>
-                        </span>
-                      </div>
-                      {items.map((g: any) => {
+                    <div key={key} className="rounded-xl border border-[#E4EC04] bg-white dark:bg-gray-800 overflow-hidden">
+                      {items.map((g: any, idx: number) => {
                         const st = STATUS_GT[g.trang_thai] || { label: g.trang_thai, cls: "bg-gray-100 text-gray-600" };
                         const hasFile = !!(g.file_anh || g.duong_dan);
                         return (
                           <div key={g.id_giayto}
                             onClick={() => setSelectedGT(g)}
-                            className="grid grid-cols-[2fr_1fr_100px_130px_120px_1fr_90px] gap-x-4 items-center px-4 py-3 ml-3 rounded-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 cursor-pointer transition-all duration-200 hover:border-[#E4EC04] hover:shadow-[0_0_14px_5px_rgba(228,236,4,0.2)] dark:hover:shadow-[0_0_14px_5px_rgba(228,236,4,0.13)]">
+                            className={`grid grid-cols-[120px_75px_1fr_130px_120px_1fr_85px] gap-x-4 items-center px-4 py-3 cursor-pointer transition-colors hover:bg-yellow-50/60 dark:hover:bg-yellow-900/10 ${idx > 0 ? "border-t border-gray-100 dark:border-gray-700/60" : ""}`}>
+                            {rep.id_don ? (
+                              <button
+                                className="text-xs font-bold text-primary hover:text-primary/70 transition-colors whitespace-nowrap text-left"
+                                onClick={e => { e.stopPropagation(); setLocation(`/admin/orders/${rep.id_don}`); }}>
+                                {maDon}
+                              </button>
+                            ) : (
+                              <span className="text-xs font-semibold text-gray-400 whitespace-nowrap">{maDon}</span>
+                            )}
+                            <span className="text-xs font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                              GT{String(g.id_giayto).padStart(4, "0")}
+                            </span>
                             <span className="font-medium text-gray-900 dark:text-white text-sm truncate">{g.ten_nguoilai || "—"}</span>
-                            <span className="text-gray-600 dark:text-gray-400 text-sm truncate">{g.ten_xe || "—"}</span>
-                            <span className="text-gray-600 dark:text-gray-400 text-xs font-mono whitespace-nowrap">{g.bien_so || "—"}</span>
                             <span className="text-gray-700 dark:text-gray-300 text-sm truncate">{LOAI_LABEL[g.loai_giay_to] || g.loai_giay_to || "—"}</span>
                             <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full w-fit ${st.cls}`}>{st.label}</span>
                             <span className="text-gray-500 dark:text-gray-400 text-xs truncate">{g.ghi_chu || "—"}</span>

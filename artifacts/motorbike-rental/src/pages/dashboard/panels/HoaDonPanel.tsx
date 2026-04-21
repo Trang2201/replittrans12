@@ -279,29 +279,24 @@ export function HoaDonPanel() {
 
               return (
                 <div className="overflow-x-auto mt-2 px-2 -mx-2">
-                  <div className="min-w-[720px] space-y-3">
-                    <div className="grid grid-cols-[100px_1fr_100px_115px_140px_85px] gap-x-4 items-center px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900">
-                      {["Mã phiếu", "Loại", "PT thanh toán", "Số tiền", "Trạng thái", "Ngày"].map((col, i) => (
+                  <div className="min-w-[780px] space-y-3">
+                    <div className="grid grid-cols-[110px_100px_1fr_105px_115px_140px_80px] gap-x-4 items-center px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900">
+                      {["Mã HĐ", "Mã phiếu", "Loại", "PT thanh toán", "Số tiền", "Trạng thái", "Ngày"].map((col, i) => (
                         <span key={i} className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide whitespace-nowrap">{col}</span>
                       ))}
                     </div>
                     {Array.from(groupMap.entries()).map(([key, items]) => {
                       const rep = items[0];
-                      const totalAmt = items.reduce((s: number, h: any) => s + Number(h.tong_tien || 0), 0);
                       const maHD = rep.ma_hopdong || `HD${String(rep.id_hopdong || 0).padStart(5, "0")}`;
                       return (
-                        <div key={key} className="space-y-1.5">
-                          <div className="flex items-center gap-3 px-4 py-2 rounded-lg bg-gray-50 dark:bg-gray-800/70 border border-gray-200 dark:border-gray-700">
-                            <span className="text-xs font-bold text-primary">{maHD}</span>
-                            {rep.ten_khach && <span className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate">{rep.ten_khach}</span>}
-                            <span className="ml-auto text-xs text-gray-400 whitespace-nowrap shrink-0">{items.length} phiếu · {fmtCurrency(totalAmt)}</span>
-                          </div>
-                          {items.map((h: any) => (
+                        <div key={key} className="rounded-xl border border-[#E4EC04] bg-white dark:bg-gray-800 overflow-hidden">
+                          {items.map((h: any, idx: number) => (
                             <div key={h.id_hoadon}
                               onClick={() => setLocation(`/admin/invoices/${h.id_hoadon}`)}
-                              className="grid grid-cols-[100px_1fr_100px_115px_140px_85px] gap-x-4 items-center px-4 py-3 ml-3 rounded-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 cursor-pointer transition-all duration-200 hover:border-[#E4EC04] hover:shadow-[0_0_14px_5px_rgba(228,236,4,0.2)] dark:hover:shadow-[0_0_14px_5px_rgba(228,236,4,0.13)]">
+                              className={`grid grid-cols-[110px_100px_1fr_105px_115px_140px_80px] gap-x-4 items-center px-4 py-3 cursor-pointer transition-colors hover:bg-yellow-50/60 dark:hover:bg-yellow-900/10 ${idx > 0 ? "border-t border-gray-100 dark:border-gray-700/60" : ""}`}>
+                              <span className="text-xs font-bold text-primary whitespace-nowrap">{maHD}</span>
                               <button
-                                className="text-xs font-bold text-primary hover:text-primary/70 transition-colors text-left whitespace-nowrap"
+                                className="text-xs font-semibold text-gray-700 dark:text-gray-300 hover:text-primary transition-colors text-left whitespace-nowrap"
                                 onClick={e => { e.stopPropagation(); setLocation(`/admin/invoices/${h.id_hoadon}`); }}>
                                 {h.ma_hoadon || `P${String(h.id_hoadon).padStart(5, "0")}`}
                               </button>
