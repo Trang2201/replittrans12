@@ -96,7 +96,7 @@ export default function CustomerDashboard() {
           <div className="space-y-4">
             {orders.map((order: any) => (
               <Link key={order.id_don} href={`/don-thue/${order.id_don}`}>
-                <div className="bg-card p-5 rounded-2xl border border-border shadow-sm hover:shadow-md hover:border-primary/30 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 cursor-pointer group">
+                <div className="bg-card p-5 rounded-2xl border border-border shadow-sm transition-all duration-200 hover:border-[#E4EC04] hover:shadow-[0_0_14px_5px_rgba(228,236,4,0.2)] dark:hover:shadow-[0_0_14px_5px_rgba(228,236,4,0.13)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 cursor-pointer group">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 mb-1.5">
                       <span className="font-bold text-foreground">#{order.id_don}</span>
