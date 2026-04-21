@@ -1,0 +1,116 @@
+Hãy xây dựng chức năng “Phân khúc khách hàng” sử dụng mô hình RFM và thuật toán K-means cho hệ thống thuê xe với yêu cầu chi tiết như sau:
+==================================================
+A. KHỞI TẠO DỮ LIỆU PHÂN KHÚC
+Khi hệ thống khởi động hoặc khi chạy chức năng:
+Kiểm tra bảng PhanKhuc
+Nếu chưa có dữ liệu, INSERT 4 phân khúc cố định:
+VIP
+Mô tả: Khách hàng giá trị cao, thuê gần đây, chi tiêu lớn.
+Loyal
+Mô tả: Khách hàng thuê thường xuyên.
+At Risk
+Mô tả: Khách hàng lâu không quay lại.
+Low Value
+Mô tả: Khách hàng ít tương tác, giá trị thấp.
+==================================================
+B. ĐIỀU KIỆN CHẠY
+Chỉ thực hiện toàn bộ quy trình khi:
+Admin bấm nút “Phân khúc khách hàng” trong giao diện.
+Không tự động chạy
+Không chạy nền
+==================================================
+C. TÍNH TOÁN RFM
+Tính cho từng id_khach từ các bảng DonThue, PhuLuc, PhiPhatSinh:
+Recency (R):
+R = số ngày từ lần thuê gần nhất đến hiện tại
+R = CURRENT_DATE - MAX(DonThue.ngay_dat)
+Frequency (F):
+F = số lần thuê
+F = COUNT(DonThue.id_don)
+Monetary (M):
+M = tổng số tiền khách đã chi trả, bao gồm:
+tong_gia_thue từ bảng DonThue
+tien_phat_sinh từ bảng PhuLuc
+tổng so_tien từ bảng PhiPhatSinh (từ DonThue suy ra HopDong tương ứng rồi dựa vào đó để tính tổng so_tien của những dòng có id_hopdong giống nhau là được)
+Yêu cầu:
+Phải aggregate riêng từng bảng trước khi join
+Tránh double count
+==================================================
+D. XỬ LÝ SKEWNESS
+Với từng biến R, F, M, thử các phương pháp:
+Không biến đổi
+Log transform (np.log1p)
+Square root (np.sqrt)
+Cube root (np.cbrt)
+Box-Cox (scipy.stats.boxcox)
+Chọn phương pháp có skewness gần 0 nhất cho từng biến và áp dụng riêng biệt.
+==================================================
+E. CHUẨN HÓA
+Sử dụng StandardScaler (Z-score)
+Tạo dữ liệu rfm_scaled
+==================================================
+F. PHÂN CỤM K-MEANS
+Sử dụng KMeans:
+n_clusters = 4
+random_state = 42
+Fit model và gán cluster cho từng khách hàng
+==================================================
+G. TÍNH TOÁN THỐNG KÊ CỤM
+Tính giá trị trung bình Recency, Frequency, Monetary cho từng cluster
+==================================================
+H. MAPPING CLUSTER → PHÂN KHÚC
+Thực hiện mapping theo quy tắc xác định rõ ràng:
+Tạo bảng mean RFM theo cluster
+Xếp hạng:
+Monetary: giảm dần
+Frequency: giảm dần
+Recency: tăng dần
+Gán phân khúc theo thứ tự:
+VIP:
+cluster có Monetary cao nhất
+nếu trùng → chọn cluster có Recency thấp hơn
+Loyal:
+cluster có Frequency cao nhất (chưa được chọn)
+At Risk:
+cluster có Recency cao nhất
+Low Value:
+cluster còn lại
+Mapping cluster → id_phankhuc từ bảng PhanKhuc
+Không được hardcode cluster id
+==================================================
+I. GÁN KẾT QUẢ CHO KHÁCH HÀNG
+Tạo dataset kết quả gồm:
+id_khach
+id_phankhuc
+cluster
+recency
+frequency
+monetary
+==================================================
+J. GHI DỮ LIỆU
+Bảng LichSuPhanKhuc:
+INSERT toàn bộ dữ liệu mỗi lần chạy
+Bảng PhanKhucHienTai:
+Nếu id_khach chưa tồn tại:
+→ INSERT
+Nếu đã tồn tại:
+→ UPDATE
+Cập nhật:
+id_phankhuc
+cluster
+recency
+frequency
+monetary
+thoi_gian_cap_nhat = CURRENT_TIMESTAMP
+==================================================
+K. YÊU CẦU TRIỂN KHAI
+Sử dụng Python: pandas, numpy, sklearn, scipy
+Tách thành các hàm:
+tính RFM
+xử lý skewness
+chuẩn hóa
+K-means
+mapping
+lưu database
+Không in log, không hiển thị dữ liệu ra ngoài
+Code tối ưu, phục vụ môi trường thực tế

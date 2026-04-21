@@ -1,0 +1,115 @@
+Insert sample data for XE and PHU_KIEN tables ONLY.
+
+IMPORTANT:
+- Use EXACT field names from database schema
+- Do NOT add extra fields
+- Ensure foreign key id_xe is valid
+- Use Vietnamese status values for PHU_KIEN as defined
+
+=====================================
+1. INSERT XE
+=====================================
+
+Fields:
+ten_xe, hang_xe, loai_xe, bien_so, gia_thue, mo_ta, giay_to_xe, trang_thai, hien_thi
+
+Data:
+
+1.
+Yamaha Exciter 150
+Yamaha
+Xe số
+43A-11111
+200000
+Xe thể thao, chạy mạnh
+day_du
+available
+true
+
+2.
+Honda Vision 2023
+Honda
+Tay ga
+43A-22222
+180000
+Xe tiết kiệm xăng
+day_du
+available
+true
+
+3.
+Honda Air Blade
+Honda
+Tay ga
+43A-33333
+220000
+Xe mạnh, phù hợp đi xa
+day_du
+reserved
+true
+
+4.
+Yamaha Sirius
+Yamaha
+Xe số
+43A-44444
+150000
+Xe phổ thông
+day_du
+maintenance
+true
+
+5.
+SH Mode 125
+Honda
+Tay ga
+43A-55555
+300000
+Xe cao cấp
+day_du
+available
+true
+
+=====================================
+2. INSERT PHU_KIEN
+=====================================
+
+Fields:
+id_xe, ten_phu_kien, trang_thai, tinh_trang
+
+STATUS RULE (VERY IMPORTANT):
+- "san_sang" → Sẵn sàng
+- "dang_thue" → Đang thuê
+- "khong_kha_dung" → Không khả dụng
+
+Data:
+
+-- Xe 1 (Exciter)
+(1, "Mũ bảo hiểm", "san_sang", "tot")
+(1, "Áo mưa", "san_sang", "tot")
+(1, "Găng tay", "dang_thue", "tot")
+
+-- Xe 2 (Vision)
+(2, "Mũ bảo hiểm", "san_sang", "tot")
+(2, "Áo mưa", "khong_kha_dung", "hong")
+
+-- Xe 3 (Air Blade)
+(3, "Mũ bảo hiểm", "dang_thue", "tot")
+(3, "Giá đỡ điện thoại", "san_sang", "tot")
+
+-- Xe 4 (Sirius - đang bảo trì)
+(4, "Mũ bảo hiểm", "khong_kha_dung", "hong")
+
+-- Xe 5 (SH Mode)
+(5, "Mũ bảo hiểm cao cấp", "san_sang", "tot")
+(5, "Áo mưa cao cấp", "san_sang", "tot")
+(5, "Găng tay", "san_sang", "tot")
+
+=====================================
+FINAL REQUIREMENTS:
+- Vehicles must display correctly in list
+- Accessories must be grouped by vehicle
+- Accessory status must show as Vietnamese UI label:
+  + san_sang → "Sẵn sàng"
+  + dang_thue → "Đang thuê"
+  + khong_kha_dung → "Không khả dụng"

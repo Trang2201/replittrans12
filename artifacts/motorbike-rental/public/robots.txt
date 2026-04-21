@@ -1,0 +1,25 @@
+User-agent: *
+Allow: /
+Allow: /xe
+Allow: /xe/
+Allow: /ho-tro
+Allow: /huong-dan
+
+# Chặn trang quản trị
+Disallow: /admin
+Disallow: /admin/
+Disallow: /staff
+Disallow: /staff/
+Disallow: /don-thue
+Disallow: /gio-hang
+Disallow: /thanh-toan
+Disallow: /tai-khoan
+Disallow: /thong-bao
+Disallow: /hop-dong
+Disallow: /dang-nhap
+Disallow: /dang-ky
+Disallow: /quen-mat-khau
+Disallow: /dat-lai-mat-khau
+
+# Sitemap
+Sitemap: https://motorent.replit.app/api/sitemap.xml

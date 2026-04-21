@@ -1,0 +1,126 @@
+Refactor task (CONG_VIEC) system to use date-based status and completion checkbox
+
+IMPORTANT:
+- Add missing fields
+- Remove unnecessary status
+- Status must be auto-calculated
+- Do NOT allow manual status selection
+
+=====================================
+1. UPDATE DATABASE STRUCTURE
+=====================================
+
+1.1 ADD NEW COLUMNS
+
+In table CONG_VIEC, add:
+
+- ngay_cong_viec (date) → required
+- is_completed (boolean, default = false)
+
+-------------------------------------
+
+1.2 REMOVE STATUS VALUE
+
+Remove "huy" from trang_thai enum
+
+-------------------------------------
+
+1.3 CLEAN EXISTING DATA
+
+IF any record has trang_thai = "huy":
+
+→ update to "chua_bat_dau" OR delete record
+
+=====================================
+2. AUTO STATUS LOGIC
+=====================================
+
+Status is NOT manually set
+
+-------------------------------------
+
+IF is_completed = true:
+→ trang_thai = "hoan_thanh"
+
+ELSE:
+
+IF today < ngay_cong_viec:
+→ "chua_bat_dau"
+
+IF today == ngay_cong_viec:
+→ "dang_thuc_hien"
+
+IF today > ngay_cong_viec:
+→ "qua_han"
+
+=====================================
+3. BACKEND
+=====================================
+
+- Do NOT allow API to manually update trang_thai
+- Compute status dynamically when fetching data
+
+-------------------------------------
+
+Example:
+
+function getStatus(task) {
+  if (task.is_completed) return "hoan_thanh"
+
+  if (today < task.ngay_cong_viec) return "chua_bat_dau"
+  if (today === task.ngay_cong_viec) return "dang_thuc_hien"
+  if (today > task.ngay_cong_viec) return "qua_han"
+}
+
+=====================================
+4. FRONTEND UI
+=====================================
+
+4.1 REMOVE STATUS DROPDOWN
+
+- Remove all UI related to selecting trạng thái
+
+-------------------------------------
+
+4.2 ADD CHECKBOX
+
+Add checkbox:
+
+☑ Hoàn thành
+
+-------------------------------------
+
+When checked:
+
+→ set is_completed = true
+
+When unchecked:
+
+→ set is_completed = false
+
+=====================================
+5. UI DISPLAY (CALENDAR + LIST)
+=====================================
+
+Display colors:
+
+- hoan_thanh → green
+- dang_thuc_hien → blue
+- qua_han → red
+- chua_bat_dau → gray
+
+-------------------------------------
+
+- Completed tasks should appear highlighted (green)
+- Add check icon if completed
+
+=====================================
+6. VALIDATION
+=====================================
+
+- ngay_cong_viec is required when creating task
+- Cannot create task without date
+
+=====================================
+FINAL:
+Task system must be simple, auto-driven, and checkbox-based

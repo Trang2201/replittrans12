@@ -1,0 +1,124 @@
+Fix booking list to ensure frontend data is always synchronized with database.
+
+==================================
+
+1. REMOVE MOCK / HARDCODE DATA
+   ==================================
+
+* Remove any hardcoded booking list like:
+  const bookings = [...]
+* Remove fake/demo data used for UI rendering
+
+==================================
+2. FETCH REAL DATA FROM DATABASE
+================================
+
+Implement API:
+
+GET /api/donthue
+
+Return all bookings from DonThue table.
+
+Frontend must:
+
+* Use useEffect (or equivalent) to fetch bookings from API
+* Store data in state
+
+Example:
+
+useEffect(() => {
+fetch("/api/donthue")
+.then(res => res.json())
+.then(data => setBookings(data))
+}, [])
+
+==================================
+3. ENSURE SINGLE SOURCE OF TRUTH
+================================
+
+Rules:
+
+* Do NOT manually add bookings to state
+* Do NOT mix local data with API data
+* Always use data returned from backend
+
+==================================
+4. FIX CREATE BOOKING FLOW
+==========================
+
+When creating a booking:
+
+* Call API:
+  POST /api/donthue
+
+* After success:
+  DO NOT manually push into state
+
+Instead:
+
+* Refetch booking list from API
+
+Example:
+
+await fetch("/api/donthue", {
+method: "POST",
+body: JSON.stringify(data)
+})
+
+await refetchBookings()
+
+==================================
+5. FIX UPDATE / CHANGE VEHICLE / EXTEND
+=======================================
+
+After any update action:
+
+* Change vehicle
+* Extend booking
+* Update status
+
+ALWAYS:
+
+* Call backend API
+* Then refetch booking list
+
+Do NOT update UI manually
+
+==================================
+6. ENSURE UNIQUE BOOKINGS
+=========================
+
+Backend must return:
+
+* Unique bookings only
+* No duplicates
+
+Frontend:
+
+* Use booking.id as key
+* Do NOT duplicate items in render
+
+==================================
+7. DEBUG LOGGING (TEMPORARY)
+============================
+
+Add console log:
+
+console.log("Bookings from API:", data)
+
+Verify:
+
+* UI count == DB count
+
+==================================
+8. FINAL RULE
+=============
+
+Frontend = UI only
+Backend = data source
+
+Never trust frontend state as source of truth.
+
+==================================
+END
+===

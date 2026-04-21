@@ -1,0 +1,136 @@
+Implement driver information and vehicle selection logic in booking page
+
+IMPORTANT:
+- Do NOT explain
+- Must follow exact behavior
+- UI must match real booking flow
+
+=====================================
+1. VEHICLE SELECTION (CART MODE)
+=====================================
+
+When user adds vehicles to cart:
+
+- Display list of selected vehicles
+- Each vehicle has a checkbox
+
+User can:
+
+- Select 1 or multiple vehicles to proceed booking
+
+-------------------------------------
+
+IF user clicks "Đặt xe ngay":
+
+→ Skip checkbox
+→ Only 1 vehicle selected
+
+=====================================
+2. DRIVER COUNT LOGIC
+=====================================
+
+Rule:
+
+- Each vehicle = 1 driver
+
+-------------------------------------
+
+IF user selects:
+
+- 1 vehicle → show 1 driver form
+- 2 vehicles → show 2 driver forms
+- N vehicles → show N driver forms
+
+=====================================
+3. DRIVER FORM UI
+=====================================
+
+For each driver:
+
+Title:
+
+NGƯỜI LÁI XE #1, #2, #3...
+
+-------------------------------------
+
+Fields:
+
+- Họ và tên (required)
+- Số điện thoại (required)
+
+-------------------------------------
+
+DOCUMENT UPLOAD:
+
+- CCCD mặt trước (required)
+- CCCD mặt sau (required)
+
+Optional:
+
+- Hộ chiếu
+- Bằng lái xe
+
+-------------------------------------
+
+File upload:
+
+- Use file input (NOT URL)
+- Allow upload from local device
+- Store file path or URL after upload
+
+=====================================
+4. VALIDATION
+=====================================
+
+- Number of driver forms MUST equal number of selected vehicles
+
+- Required fields:
+  + tên
+  + sđt
+  + CCCD trước
+  + CCCD sau
+
+-------------------------------------
+
+IF missing:
+
+→ block submit
+→ show error
+
+=====================================
+5. DATA STRUCTURE
+=====================================
+
+When submit booking:
+
+- Each driver record linked to booking
+
+Structure:
+
+Driver {
+  ten
+  sdt
+  cccd_truoc
+  cccd_sau
+  ho_chieu (optional)
+  bang_lai (optional)
+  id_don_thue
+}
+
+=====================================
+6. UI BEHAVIOR
+=====================================
+
+- Clean card layout per driver
+- Consistent spacing
+- Same style as existing form
+
+-------------------------------------
+
+IF user removes a vehicle:
+
+→ remove corresponding driver form
+
+=====================================
+FINAL:
+Driver information must dynamically match number of selected vehicles

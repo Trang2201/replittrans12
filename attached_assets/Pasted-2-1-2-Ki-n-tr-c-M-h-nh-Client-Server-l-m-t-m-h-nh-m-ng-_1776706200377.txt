@@ -1,0 +1,27 @@
+2.1.2. Kiến trúc
+Mô hình Client Server là một mô hình mạng máy tính gồm hai thành phần chính là client và server. Client sẽ là bên yêu cầu dịch vụ cài đặt cũng như lưu trữ tài nguyên từ server. Khi client gửi yêu cầu dữ liệu đến server qua Internet, server sẽ xử lý yêu cầu và gửi các gói dữ liệu cho client.
+Các thành phần trong mô hình Client-Server
+Một mô hình Client-Server tiêu chuẩn không phải là một khối đơn lẻ, mà được cấu thành từ 3 trụ cột không thể tách rời. Hãy tưởng tượng nó giống như một Tảng băng trôi.
+
+1. Phía Client (Front-end)
+Đây là phần duy nhất mà bạn – người dùng cuối – có thể nhìn thấy và chạm vào. Trong giới lập trình, nó được gọi là Front-end.
+Chức năng: Tập trung tuyệt đối vào Giao diện (UI) và Trải nghiệm (UX). Nhiệm vụ của nó là tiếp nhận mệnh lệnh từ bạn và hiển thị kết quả sao cho trực quan, đẹp mắt nhất.
+Thực tế: Khi bạn thấy một nút bấm màu xanh bắt mắt hay một hiệu ứng chuyển trang mượt mà trên ứng dụng, đó chính là Client đang làm việc.
+2. Phía Server (Back-end)
+Ẩn sâu dưới mặt nước là bộ máy khổng lồ đang gánh vác toàn bộ sức nặng của hệ thống, gọi là Back-end. Dù bạn không nhìn thấy nó, nhưng nếu thiếu nó, Client chỉ là một cái vỏ rỗng. Server thường được chia nhỏ thành hai tầng:
+Application Server (Máy chủ ứng dụng): Đây là “bộ não” xử lý logic nghiệp vụ. Ví dụ: Tính toán xem giỏ hàng của bạn tổng tiền là bao nhiêu, hay xác thực mật khẩu bạn nhập có đúng không.
+Database Server (Máy chủ cơ sở dữ liệu): Đây là “két sắt” lưu trữ tài sản quý giá nhất: Dữ liệu (Data). Tất cả thông tin người dùng, danh sách sản phẩm, lịch sử giao dịch… đều nằm ở đây.
+3. Mạng (Network)
+Nếu Client và Server là hai hòn đảo, thì Mạng (Network) chính là cây cầu nối liền chúng.
+Vai trò: Đây là môi trường truyền dẫn (có thể là Internet toàn cầu hoặc mạng nội bộ LAN).
+Tầm quan trọng: Hãy nhớ rằng, dù Client có đẹp đến đâu và Server có mạnh cỡ nào, nhưng nếu “cây cầu” này bị gãy (mất mạng), toàn bộ mô hình sẽ sụp đổ. Hai bên sẽ bị cô lập hoàn toàn và không thể tạo ra bất kỳ giá trị nào.
+Các kiểu kiến trúc Client-Server phổ biến
+2. Mô hình 3 lớp (3-Tier) / N-Tier
+Để giải quyết bài toán bảo mật và hiệu năng, người ta chèn thêm một “người gác cổng” vào giữa. Đây là kiến trúc tiêu chuẩn cho hầu hết các Web App bạn dùng ngày nay (Facebook, Shopee, Banking…).
+Hệ thống được chia làm 3 tầng rạch ròi:
+Presentation Tier (Tầng Giao diện – Client): Chỉ lo việc hiển thị đẹp mắt cho người dùng.
+Logic Tier (Tầng Xử lý – Application Server): Đây là “người trung gian” quyền lực. Nó nhận yêu cầu từ Client, tính toán, kiểm tra luật lệ, rồi mới quyết định có truy xuất dữ liệu hay không.
+Data Tier (Tầng Dữ liệu – Database Server): Chỉ nằm yên một chỗ để lưu trữ, không tiếp xúc trực tiếp với người dùng.
+Giá trị cốt lõi: Việc tách lớp này giống như việc bạn không cho khách hàng vào thẳng bếp nhà hàng để lấy đồ ăn. Khách (Client) phải qua nhân viên phục vụ (Logic Tier). Điều này đảm bảo:
+Bảo mật: Client không bao giờ biết Database nằm ở đâu hay cấu trúc ra sao.
+Linh hoạt: Bạn có thể sơn sửa lại nhà hàng (thay đổi Giao diện) mà không ảnh hưởng đến việc nấu nướng trong bếp (Dữ liệu).

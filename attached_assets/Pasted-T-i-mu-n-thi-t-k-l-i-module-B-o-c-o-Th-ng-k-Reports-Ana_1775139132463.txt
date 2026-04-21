@@ -1,0 +1,57 @@
+Tôi muốn thiết kế lại module **Báo cáo & Thống kê (Reports & Analytics)** trong trang quản trị (Admin Dashboard) theo hướng tập trung, trong đó toàn bộ báo cáo của các module khác sẽ được gom về một nơi và chia theo từng tab riêng.
+
+1. Cấu trúc tổng thể:
+
+* Module Báo cáo & Thống kê sẽ là nơi duy nhất hiển thị toàn bộ báo cáo của hệ thống.
+* Giao diện được chia thành nhiều tab, mỗi tab tương ứng với một module.
+
+2. Tab "Tổng quan" (Dashboard chung):
+
+* Đây là dashboard tổng hợp, cho phép admin tùy chỉnh.
+* Có nút **"Thêm biểu đồ"**.
+* Khi bấm vào, hiển thị popup cho phép:
+
+  * Chọn module dữ liệu (Đơn thuê, Khách hàng, Xe, Bảo trì, Công việc, Ticket, Khuyến mãi, Doanh thu,...)
+  * Chọn loại biểu đồ (cột, tròn, đường, bảng,...)
+  * Chọn chỉ số (số lượng đơn, doanh thu, số khách, số xe,...)
+  * Chọn cách phân nhóm (theo thời gian, theo khách hàng, theo loại xe,...)
+* Hỗ trợ **kết hợp dữ liệu từ nhiều module** để tạo biểu đồ nâng cao.
+  Ví dụ:
+
+  * Kết hợp Đơn thuê + Khách hàng → tạo biểu đồ “Top khách hàng có số lượng đơn thuê nhiều nhất”
+* Sau khi cấu hình xong, admin có thể lưu và thêm biểu đồ vào dashboard.
+* Dashboard cho phép hiển thị nhiều biểu đồ và có thể kéo thả, sắp xếp lại vị trí.
+
+3. Các tab báo cáo theo từng module:
+   Tất cả báo cáo chi tiết của từng module sẽ nằm trong module Báo cáo & Thống kê, không đặt riêng trong từng module khác.
+
+Bao gồm các tab:
+
+* Xe
+* Đơn thuê
+* Khách hàng
+* Bảo trì
+* Công việc
+* Ticket (chăm sóc khách hàng)
+* Khuyến mãi
+* Đánh giá
+* Doanh thu / Hóa đơn
+
+Mỗi tab sẽ:
+
+* Hiển thị các biểu đồ thống kê mặc định (preset)
+* Cho phép thêm biểu đồ riêng giống tab Tổng quan nhưng chỉ giới hạn trong module đó
+* Có bộ lọc dữ liệu (thời gian, trạng thái, loại,...)
+
+4. Yêu cầu chức năng:
+
+* Cho phép lọc theo thời gian (ngày, tuần, tháng, năm)
+* Cho phép export báo cáo (PDF, Excel)
+* Giao diện trực quan, dễ sử dụng
+* Có khả năng mở rộng thêm module và loại biểu đồ trong tương lai
+
+5. Nguyên tắc thiết kế:
+
+* Không đặt dashboard báo cáo riêng trong từng module (Xe, Đơn thuê,...) để tránh phân tán dữ liệu
+* Tất cả báo cáo phải được tập trung tại module Báo cáo & Thống kê
+* Hỗ trợ phân tích dữ liệu đa chiều và kết hợp nhiều nguồn dữ liệu

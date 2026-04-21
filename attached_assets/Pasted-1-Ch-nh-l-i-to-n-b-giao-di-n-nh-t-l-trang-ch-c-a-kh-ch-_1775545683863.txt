@@ -1,0 +1,27 @@
+1. Chỉnh lại toàn bộ giao diện, nhất là trang chủ của khách hàng phần header footer rồi chỗ dropdown của avatar màu quá trong suốt khó thấy. Phần header footer phải cùng màu với phần nội dung ở giữa luôn, khi đổi sang dark mode hay light mode gì thì cũng phải cùng màu và chữ phải thấy rõ. Dropdown chỗ avatar nên để nền là màu trắng, khi hover vào thì nền đổi thành màu vàng E4EC04, chữ màu đen.
+
+2. Trong phần tin nhắn hay ticket gì đó cũng khó nhìn. (nền vàng chữ đen sẽ dễ nhìn hơn khi chuyển sang chế độ dark mode).
+
+3. Chỉnh lại toàn bộ style của các chức năng hover: ví dụ khi hover vào một đơn thuê, xe, phụ kiện, hợp đồng, hóa đơn,... cụ thể trong danh sách đơn thuê, xe, phụ kiện, hợp đồng, hóa đơn,... thì lúc đó border sẽ chuyển sang màu vàng e4ec04.
+
+4. Thêm ở tất cả các module khác: Khách hàng, Giấy tờ, Hợp đồng, Hóa đơn, khuyến mãi, xe, phụ kiện, bảo trì, dữ liệu xe, ticket. Thêm vào các module này ô tìm kiếm, các filter để lọc theo trạng thái, bộ lọc theo ngày, và nút xuất file excel tương tự với trong module Đơn thuê.
+
+5. Trong module Hình ảnh thêm ô tìm kiếm, và làm sao để cho khi bấm vào tên xe thì nó sẽ link qua bên chi tiết xe ở module Xe.
+
+6. Trong module Lịch công việc thêm ô tìm kiếm.
+
+7. Trong module Tin nhắn thêm ô tìm kiếm và bộ lọc theo ngày, với lại phải hiển thị ngày tháng năm khách nhắn tin đầu tiên ở bên cạnh avatar á.
+
+8. Trong module nhân viên cũng thêm ô tìm kiếm.
+
+9. Trạng thái hop_le của giấy tờ phải hiển thị là Hợp lệ, còn khong_hop_le thì hiển thị là Không hợp lệ, bấm vào thì hiển thị chi tiết thông tin giấy tờ, sau đó bấm vào mã đơn thuê sẽ link đến trang chi tiết đơn thuê liên quan.
+
+Trạng thái cho_nhan_xe trong trang chi tiết đơn thuê của khách hàng phải hiển thị là Chờ nhận xe.
+
+Mấy chỗ nào mà có trạng thái phụ kiện là san_sang, dang_thue,... thì hiển thị là Sẵn sàng, Đang thuê,...
+
+Mấy cái màu chữ rồi trạng thái nên đồng nhất với nhau, đừng có bên ngoài màu xanh lá mà bấm vào xem chi tiết thì lại màu xanh dương (Ví dụ xem danh sách khách hàng mà bên ngoài nút trạng thái màu xanh lá mà bấm vô bên trong xem chi tiết là màu xanh dương là không được.
+
+Trong chi tiết đơn thuê không có nút để quay lại trang danh sách đơn thuê.
+
+Xóa cái label trạng thái của phụ kiện khi xem trang chi tiết đơn thuê

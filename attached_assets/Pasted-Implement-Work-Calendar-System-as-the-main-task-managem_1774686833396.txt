@@ -1,0 +1,150 @@
+Implement Work Calendar System as the main task management module
+
+IMPORTANT:
+- Do NOT explain
+- Follow EXACT behavior
+- Use page navigation (NOT modal for detail pages)
+- Keep sidebar ALWAYS visible
+
+=====================================
+1. REMOVE SEPARATE TASK MODULE
+=====================================
+
+- Do NOT use standalone "Công việc" module page
+- All tasks must be displayed and managed inside Calendar
+
+=====================================
+2. TASK TYPES (ENUM)
+=====================================
+
+Use:
+
+- ban_giao (Bàn giao xe)
+- thu_hoi (Thu hồi xe)
+- bao_tri (Bảo trì)
+- khac (Khác)
+
+=====================================
+3. AUTO GENERATE TASKS
+=====================================
+
+From ĐƠN_THUÊ:
+
+- If trạng thái = cho_nhan_xe
+  → create task:
+    loai = ban_giao
+    date = ngay_thue
+
+- If trạng thái = dang_thue
+  → create task:
+    loai = thu_hoi
+    date = ngay_tra
+
+-------------------------------------
+
+From BẢO_TRÌ:
+
+- Use maintenance records
+- loai = bao_tri
+- date = ngay_thuc_hien
+
+-------------------------------------
+
+Manual:
+
+- Allow creating custom task
+- loai = khac
+
+=====================================
+4. CALENDAR UI
+=====================================
+
+- Show monthly calendar
+- Each day can have multiple tasks
+
+-------------------------------------
+
+Color mapping:
+
+- ban_giao → yellow
+- thu_hoi → blue
+- bao_tri → gray
+- khac → purple
+
+-------------------------------------
+
+Display inside day cell:
+
+- short task label
+- max 2 tasks visible
+- if more → show "+N"
+
+=====================================
+5. CLICK DAY (POPUP LEVEL 1)
+=====================================
+
+When click a day:
+
+→ show popup below cell
+
+Display list:
+
+- tên công việc
+- khách hàng (nếu có)
+- SĐT (nếu có)
+- thời gian
+
+-------------------------------------
+
+Include button:
+
++ "Tạo công việc"
+
+=====================================
+6. CLICK TASK (POPUP LEVEL 2)
+=====================================
+
+When click a task:
+
+→ open detail popup
+
+Display:
+
+- loại công việc
+- ngày giờ
+- khách hàng
+- ghi chú
+
+-------------------------------------
+
+Button:
+
+"Xem chi tiết"
+
+=====================================
+7. NAVIGATION
+=====================================
+
+If task from ĐƠN_THUÊ:
+
+→ go to:
+  /admin/don-thue/:id
+
+-------------------------------------
+
+If task from BẢO_TRÌ:
+
+→ go to:
+  /admin/bao-tri/:id
+
+=====================================
+8. UI CONSISTENCY
+=====================================
+
+- Hover = yellow border
+- Cursor = pointer
+- No random styles
+
+=====================================
+FINAL:
+Calendar must act as unified task system

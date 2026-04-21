@@ -1,0 +1,39 @@
+PhuLuc:
+id_phuluc (PK) serial number unique (hiển thị trên UI là PL00001), 
+id_hopdong (FK) integer (khóa ngoại từ bảng HopDong), 
+thoi_gian_thue_moi timestamp nullable (là ngày giờ mới mà khách chọn khi bấm Gia hạn đơn thuê hoặc admin chọn khi bấm Đổi xe),
+id_xe (FK) (khóa ngoại từ bảng Xe) integer,
+ten_xe (từ bảng Xe), 
+bien_so (từ bảng Xe), 
+tien_phat_sinh numeric, 
+trang_thai (enum: chua_ky, da_ky, da_hoan_thanh, hiển thị UI là Chưa ký, Đã ký và Đã hoàn thành) 
+thoi_gian_tao timestamp (ghi nhận giá trị lúc phụ lục được tạo),
+
+cột tien_phat_sinh sẽ là khoảng tiền tăng thêm khi khách Gia hạn đơn thuê hoặc admin bấm Đổi xe.
+trang_thai
+Logic: khi khách bấm Gia hạn đơn thuê ở trang chi tiết đơn thuê, hoặc khi admin bấm Đổi xe trong chi tiết đơn thuê, sau khi khách chọn Xác nhận gia hạn hoặc admin chọn Xác nhận thay đổi, thì tự động tạo phụ lục mới (tạo một dòng dữ liệu trong bảng PhuLuc), trong đó: 
+- thoi_gian_thue_moi chính là ngày giờ trả xe mới mà khách hoặc admin chọn.
+- id_xe là xe mà khách đang thuê/xe mới mà admin chọn khi đổi xe.
+- cột tien_phat_sinh sẽ là khoảng tiền tăng thêm khi khách Gia hạn đơn thuê hoặc admin bấm Đổi xe.
+- trang_thai default là chua_ky.
+- thoi_gian_tao là thời điểm phụ lục được tạo.
+
+sau khi khách chọn Xác nhận gia hạn hoặc admin chọn Xác nhận thay đổi thì tạo phụ lục và trong trang chi tiết đơn thuê của khách phải có nút chức năng Ký phụ lục (tương tự ký Hợp đồng), sau khi khách ký phụ lục xong thì trang_thai chuyển sang Đã ký. Chỉ khi nào trang_thai của HopDong chuyển sang Đã hoàn thành, thì trang_thai của PhuLuc mới chuyển sang Đã hoàn thành. 
+
+Cấu trúc bảng PhiPhatSinh: (mối quan hệ: HopDong - PhiPhatSinh (1-N, một hợp đồng có thể có 0, 1 hoặc nhiều phí, mỗi phí chỉ thuộc về một hợp đồng); HoaDon - PhiPhatSinh (1-N, một hóa đơn có thể có 0, 1 hoặc nhiều phí, mỗi phí chỉ thuộc về một hợp đồng); PhuKien - PhiPhatSinh (1-N, một phụ kiện có thể có 0, 1 hoặc nhiều phí, mỗi phí chỉ thuộc về một phụ kiện).
+id_phiphatsinh (PK) serial number,
+id_hopdong (FK)
+id_hoadon (FK - Nullable):
+id_phukien (FK, từ bảng PhuKien, nullable)
+ten_chi_phi
+so_tien
+Sau khi admin bấm Tính toán & tạo hóa đơn trong tab checklist trả xe trong module Hợp Đồng:
+1. Trong tab Checklist trả xe của module Hợp đồng:
+Nếu ô "Thiệt hại xe" > 0: Hệ thống tự động chèn (Insert) một dòng vào bảng PhiPhatSinh với ten_chi_phi = 'Thiệt hại xe' và so_tien = giá trị mà admin nhập vào ô.
+Nếu ô "Phí trễ hạn" > 0: Hệ thống chèn thêm một dòng với ten_chi_phi = 'Phí trễ hạn', và so_tien = giá trị mà admin nhập vào ô.
+Nếu admin tick vào ô phí hư hại hay tick vào ô phí mất của phụ kiện, thì cũng hãy thêm vào bảng PhiPhatSinh id_phukien, ten_chi_phi (phí hư hai hay mất đó, tìm cho đúng tên nha do tôi quên rồi) và so_tien là giá trị trong ô nhé.
+
+2. trong bảng HoaDon, đổi tên cột so_tien thành tong_tien, thêm cột mới là tong_phi_phat_sinh (numeric), cột này được tính bằng cách lấy tổng của cột so_tien trong bảng PhiPhatSinh (những dòng nào có cùng id_hoadon thì lấy tổng, không có thì điền giá trị là 0 vào cột tong_phi_phat_sinh). Cột tong_tien trong bảng Hóa Đơn sẽ được tính bằng cách lấy tien_coc trong bảng DonThue trừ cho tong_phi_phat_sinh và tien_phat_sinh trong bảng PhuLuc. (lưu ý là cách tính cho cột tong_tien này chỉ tính khi mà admin bấm nút Tính toán & tạo hóa đơn trong tab checklist trả xe trong module Hợp Đồng nhé).
+
+3. Trong bảng DonThue, đổi tên cột tong_tien_du_kien thành tong_gia_thue, thêm cột mới là tong_tien_thue (numeric, giá trị = tong_gia_thue + tien_coc). Đổi logic thanh toán lại cho tôi luôn: 
+khi mà khách đặt đơn thuê thì họ phải thanh toán số tiền = cột tong_tien_thue chứ không được thanh toán mỗi tien_coc như trước nữa. Trong phần chi tiết đơn thuê của khách, sau khi ký hợp đồng thì nút Đặt cọc xuất hiện đúng không, đổi tên nút đó thành Thanh toán đơn thuê đi. 

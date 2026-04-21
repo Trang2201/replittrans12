@@ -1,0 +1,126 @@
+Build a flexible reporting dashboard (Odoo-style with Tableau-like behavior) with dynamic Dimension and Measure selection.
+
+1. Data Model:
+
+* Tables:
+
+  * vehicles (id, name, type, status)
+  * customers (id, name, email)
+  * rentals (id, vehicle_id, customer_id, start_date, end_date, total_price)
+
+2. Relationships:
+
+* Define relationships in a configuration object (DO NOT hardcode in logic):
+
+  * rentals.vehicle_id = vehicles.id
+  * rentals.customer_id = customers.id
+
+3. UI Design:
+
+A. Dimension Selection:
+
+* Step 1: Select Module (vehicles, customers, rentals)
+* Step 2: Select Field from chosen module
+
+B. Measure Selection:
+
+* Step 1: Select Module
+* Step 2: Select Field
+* Step 3: Select Aggregation:
+
+  * COUNT
+  * SUM
+  * AVG
+
+4. Field Behavior:
+
+* Any field can be used as:
+
+  * Dimension (GROUP BY)
+  * Measure (with aggregation)
+* Default aggregation:
+
+  * id → COUNT
+  * numeric fields → SUM
+
+5. Dynamic Base Table Selection (IMPORTANT):
+
+* DO NOT always use rentals
+* Determine base table dynamically:
+
+Rules:
+
+* If measure uses aggregation → prioritize measure's table as base
+* If multiple tables are involved:
+
+  * Find a valid join path between them using relationships
+* If rentals is required to connect tables → use rentals as base
+* If only one table is used → no join needed
+
+6. Dynamic Join Logic:
+
+* Detect all tables used in dimension and measure
+* Automatically find join paths using relationships
+* Build JOIN statements dynamically
+* If no valid join path exists → return error message
+
+7. Query Generation:
+
+Example 1:
+Dimension: vehicles.type
+Measure: COUNT(vehicles.id)
+
+→ SQL:
+SELECT vehicles.type, COUNT(vehicles.id)
+FROM vehicles
+GROUP BY vehicles.type
+
+Example 2:
+Dimension: customers.name
+Measure: COUNT(rentals.id)
+
+→ SQL:
+SELECT customers.name, COUNT(rentals.id)
+FROM rentals
+JOIN customers ON rentals.customer_id = customers.id
+GROUP BY customers.name
+
+Example 3:
+Dimension: vehicles.type
+Measure: COUNT(customers.id)
+
+→ SQL:
+SELECT vehicles.type, COUNT(customers.id)
+FROM rentals
+JOIN vehicles ON rentals.vehicle_id = vehicles.id
+JOIN customers ON rentals.customer_id = customers.id
+GROUP BY vehicles.type
+
+8. Validation Rules:
+
+* Only allow aggregation on valid fields:
+
+  * COUNT → any field
+  * SUM / AVG → numeric fields only
+* Prevent invalid queries:
+
+  * If no join path exists → show error: "Cannot combine selected fields"
+
+9. Chart Rendering:
+
+* Dimension → X-axis
+* Measure → Y-axis
+* Support chart types:
+
+  * Bar chart
+  * Line chart
+  * Pie chart
+
+10. Optional Enhancements:
+
+* Allow selecting up to 2 dimensions
+* Add date filter (by rentals.start_date)
+* Add sorting (ascending/descending by measure)
+
+Goal:
+Create a flexible reporting system that allows users to combine data across modules safely and logically, without forcing a single base table, similar to Odoo reporting with some Tableau-like flexibility.

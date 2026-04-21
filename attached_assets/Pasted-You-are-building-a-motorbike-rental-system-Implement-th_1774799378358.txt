@@ -1,0 +1,224 @@
+You are building a motorbike rental system. Implement the following features:
+
+==================================
+
+1. DATABASE DESIGN
+   ==================================
+
+Table: DonThue (booking)
+
+* Stores CURRENT state only
+* Fields: id, vehicle_id, start_time, end_time, price, status
+
+Table: LichSuDonThue (audit log)
+
+* id_lichsu (primary key)
+* id_don (foreign key to DonThue)
+* hanh_dong (ENUM: CREATE_BOOKING, CHANGE_VEHICLE, UPDATE_TIME, UPDATE_PRICE, UPDATE_STATUS, CANCEL_BOOKING)
+* noi_dung (TEXT, structured format)
+* nguoi_thuc_hien (admin/user)
+* thoi_gian (timestamp)
+
+Rules:
+
+* DonThue is always UPDATED (overwrite)
+* LichSuDonThue is INSERT ONLY (history)
+* Do NOT duplicate data in DonThue
+
+==================================
+2. CHANGE VEHICLE FEATURE (ADMIN)
+=================================
+
+When admin clicks "Change Vehicle":
+
+Step 1: Open modal:
+
+* Select new vehicle
+* Select start_time and end_time
+
+---
+
+## AVAILABILITY CHECK (REQUIRED)
+
+Use overlap condition:
+(start_time < new_end_time) AND (end_time > new_start_time)
+
+Query:
+
+* Same vehicle_id
+* status NOT IN ('cancelled')
+* Overlapping time
+* id != current booking id
+
+If conflict:
+
+* Block action
+* Show: "Vehicle is not available"
+
+---
+
+## Step 2: If valid
+
+* Calculate new price
+
+---
+
+## Step 3: On confirm
+
+* UPDATE DonThue:
+  vehicle_id, start_time, end_time, price
+
+* Update schedule (remove old, add new)
+
+* INSERT logs (one per change):
+
+Examples:
+
+* CHANGE_VEHICLE → "vehicle: Vision → AirBlade"
+* UPDATE_TIME → "time: 10:00–14:00 → 12:00–16:00"
+* UPDATE_PRICE → "price: 100000 → 120000"
+
+==================================
+3. BOOKING DETAIL PAGE (ADMIN UI)
+=================================
+
+Create 3 tabs:
+
+---
+
+## TAB 1: CURRENT INFO
+
+Display from DonThue:
+
+* Vehicle
+* Time
+* Price
+* Status
+
+---
+
+## TAB 2: HISTORY
+
+Data from LichSuDonThue:
+
+* Sort DESC by thoi_gian
+* Format:
+  [time] - [action] - [content]
+
+---
+
+## TAB 3: PREVIOUS BOOKING INFO
+
+ONLY SHOW if booking has CHANGE_VEHICLE log.
+
+Logic:
+
+1. Get latest logs:
+
+* CHANGE_VEHICLE
+* UPDATE_TIME
+* UPDATE_PRICE
+
+2. Parse noi_dung:
+
+Examples:
+"vehicle: Vision → AirBlade"
+"time: 10:00–14:00 → 12:00–16:00"
+"price: 100000 → 120000"
+
+3. Extract OLD values (before "→")
+
+4. Build previous state object:
+
+{
+vehicle: "Vision",
+time: "10:00–14:00",
+price: 100000
+}
+
+5. Display:
+
+Title: "Previous Booking Info"
+
+* Vehicle
+* Time
+* Price
+
+If no CHANGE_VEHICLE:
+
+* Hide this tab completely
+
+IMPORTANT:
+
+* DO NOT store previous data in database
+* Always derive from LichSuDonThue
+
+==================================
+4. CUSTOMER PAGE
+================
+
+Same structure as admin but read-only:
+
+Tabs:
+
+* Current Info
+* History (filtered)
+* Previous Booking Info
+
+Filter history:
+Only show:
+
+* CHANGE_VEHICLE
+* UPDATE_TIME
+* UPDATE_PRICE
+* UPDATE_STATUS
+
+Hide internal logs
+
+==================================
+5. VEHICLE AVAILABILITY CALENDAR
+================================
+
+Create API:
+
+GET /vehicles/{vehicle_id}/booked-slots
+
+Return:
+[
+{ "start": "...", "end": "..." }
+]
+
+Only include:
+
+* status != cancelled
+
+---
+
+## Frontend:
+
+* When selecting vehicle → load booked slots
+* Render calendar / time picker
+
+UI:
+
+* Disable booked time ranges
+* Highlight unavailable slots (red)
+* Prevent invalid selection
+
+IMPORTANT:
+
+* Backend MUST validate again before confirm
+
+==================================
+6. SYSTEM RULES
+===============
+
+* DonThue = current state (UPDATE)
+* LichSuDonThue = history (INSERT)
+* No duplicate data
+* One change = one log record
+* Always check overlap before update
+
+==================================
+END
+===

@@ -1,0 +1,220 @@
+Implement full Maintenance module and clean up vehicle data structure
+
+IMPORTANT:
+- Do NOT explain
+- Follow EXACT requirements
+- Keep UI consistent with system
+
+=====================================
+1. UPDATE VEHICLE DATA STRUCTURE
+=====================================
+
+1.1 REMOVE FIELD
+
+Remove column:
+
+- muc_nhien_lieu
+
+From table:
+
+- DU_LIEU_XE (or equivalent)
+
+-------------------------------------
+
+1.2 ADD FIELD
+
+In XE table, add:
+
+- lan_bao_tri_gan_nhat (number)
+
+-------------------------------------
+
+1.3 LOGIC
+
+- lan_bao_tri_gan_nhat stores actual km at last maintenance
+- NOT a fixed value
+
+When checking maintenance:
+
+IF tong_km - lan_bao_tri_gan_nhat >= 5000
+→ create maintenance
+
+After creating:
+
+→ update lan_bao_tri_gan_nhat = tong_km
+
+=====================================
+2. MAINTENANCE MODULE STRUCTURE
+=====================================
+
+Create 2 tabs:
+
+-------------------------------------
+
+TAB 1: "Yêu cầu bảo trì"
+
+- Show list of maintenance records
+
+Columns:
+
+- STT
+- Mã bảo trì (BT0001 format)
+- Tên xe
+- Loại bảo trì
+- Ngày bắt đầu
+- Trạng thái
+- Tổng chi phí
+
+-------------------------------------
+
+TAB 2: "Thiết lập ngưỡng bảo trì"
+
+- Simple UI to display threshold values
+
+Fields:
+
+- Ngưỡng km (default 5000)
+- Ngưỡng số chuyến (optional)
+
+NOTE:
+
+- Do NOT create new table
+- Use constant values in system
+
+=====================================
+3. BAO_TRI TABLE UPDATE
+=====================================
+
+Ensure fields:
+
+- id
+- ma_bao_tri (BT0001)
+- id_xe
+- loai_bao_tri (dinh_ky | theo_nguong | su_co)
+- ngay_bat_dau
+- ngay_ket_thuc (optional)
+- trang_thai (chua_bat_dau | dang_thuc_hien | hoan_thanh | qua_han | huy)
+
+ADD:
+
+- tong_chi_phi (number)
+- mo_ta_chi_phi (text)
+- mo_ta_nguyen_nhan (text)
+
+=====================================
+4. CLICK MAINTENANCE → POPUP
+=====================================
+
+When clicking a maintenance record:
+
+→ show popup (NOT navigate)
+
+-------------------------------------
+
+Popup content:
+
+- Mã bảo trì
+- Xe
+- Loại bảo trì
+- Ngày bắt đầu
+- Ngày kết thúc
+- Trạng thái
+- Mô tả nguyên nhân
+
+-------------------------------------
+
+Buttons (top right):
+
+- Sửa
+- Xóa
+
+=====================================
+5. EDIT MAINTENANCE
+=====================================
+
+When click "Sửa":
+
+→ enable edit mode
+
+Editable fields:
+
+- loai_bao_tri
+- ngay_bat_dau
+- ngay_ket_thuc
+- mo_ta_nguyen_nhan
+
+-------------------------------------
+
+Save changes to DB
+
+=====================================
+6. DELETE MAINTENANCE
+=====================================
+
+When click "Xóa":
+
+- show confirm dialog
+- delete record
+
+=====================================
+7. COST INPUT (CRITICAL)
+=====================================
+
+ONLY when:
+
+trang_thai = hoan_thanh
+
+-------------------------------------
+
+In popup, show:
+
+[Chi phí bảo trì]
+
+- tong_chi_phi (input number)
+- mo_ta_chi_phi (textarea)
+
+-------------------------------------
+
+Behavior:
+
+- When user enters cost
+- Save immediately or on confirm
+
+-------------------------------------
+
+IMPORTANT:
+
+- Do NOT show cost input if not completed
+- OR disable input
+
+=====================================
+8. STATUS LOGIC
+=====================================
+
+Use:
+
+- chua_bat_dau
+- dang_thuc_hien
+- hoan_thanh
+- qua_han (auto)
+- huy
+
+-------------------------------------
+
+AUTO RULE:
+
+If today > ngay_bat_dau AND not completed
+→ set qua_han
+
+=====================================
+9. UI CONSISTENCY
+=====================================
+
+- Hover = yellow border
+- Clickable rows
+- Popup clean layout
+- Sidebar always visible
+
+=====================================
+FINAL:
+Maintenance module must support real workflow with cost tracking and threshold logic
