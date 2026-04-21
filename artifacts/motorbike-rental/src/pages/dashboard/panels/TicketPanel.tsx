@@ -225,7 +225,7 @@ export function TicketPanel() {
           <div className="flex-1 overflow-y-auto space-y-2">
             {ticketList.map((t: any) => (
               <div key={t.id_ticket} onClick={() => openTicket(t)}
-                className={`flex items-start gap-3 p-4 rounded-xl cursor-pointer border-l-4 transition-all ${selectedTicket?.id_ticket === t.id_ticket ? "border-l-[#E4EC04] bg-yellow-50/40 dark:bg-yellow-900/10 ring-1 ring-gray-200 dark:ring-gray-700" : "border-l-transparent bg-white dark:bg-gray-800 ring-1 ring-gray-100 dark:ring-gray-700 hover:border-l-[#E4EC04] hover:bg-yellow-50/20 dark:hover:bg-yellow-900/5"}`}>
+                className={`flex items-start gap-3 p-4 rounded-xl cursor-pointer border-l-4 transition-all duration-200 ${selectedTicket?.id_ticket === t.id_ticket ? "border-l-[#E4EC04] bg-yellow-50/40 dark:bg-yellow-900/10 ring-1 ring-[#E4EC04]/60 shadow-[0_0_14px_5px_rgba(228,236,4,0.2)] dark:shadow-[0_0_14px_5px_rgba(228,236,4,0.13)]" : "border-l-transparent bg-white dark:bg-gray-800 ring-1 ring-gray-100 dark:ring-gray-700 hover:border-l-[#E4EC04] hover:ring-[#E4EC04]/50 hover:shadow-[0_0_14px_5px_rgba(228,236,4,0.2)] dark:hover:shadow-[0_0_14px_5px_rgba(228,236,4,0.13)]"}`}>
                 <span className={`w-2 h-2 rounded-full mt-2 flex-shrink-0 ${t.trang_thai === "cho_tiep_nhan" ? "bg-yellow-500" : t.trang_thai === "dang_xu_ly" ? "bg-blue-500" : t.trang_thai === "da_tiep_nhan" ? "bg-teal-500" : "bg-gray-400"}`} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
