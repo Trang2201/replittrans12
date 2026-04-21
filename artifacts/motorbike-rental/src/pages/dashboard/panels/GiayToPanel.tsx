@@ -161,14 +161,14 @@ export function GiayToPanel() {
                   const rep = items[0];
                   const maDon = rep.id_don ? `DH${String(rep.id_don).padStart(5, "0")}` : "—";
                   return (
-                    <div key={key} className="rounded-xl border border-[#E4EC04] bg-white dark:bg-gray-800 overflow-hidden">
-                      {items.map((g: any, idx: number) => {
+                    <div key={key} className="rounded-xl border border-gray-200 dark:border-gray-700/50 bg-gray-50/40 dark:bg-gray-800/20 p-1.5 space-y-1">
+                      {items.map((g: any) => {
                         const st = STATUS_GT[g.trang_thai] || { label: g.trang_thai, cls: "bg-gray-100 text-gray-600" };
                         const hasFile = !!(g.file_anh || g.duong_dan);
                         return (
                           <div key={g.id_giayto}
                             onClick={() => setSelectedGT(g)}
-                            className={`grid grid-cols-[120px_75px_1fr_130px_120px_1fr_85px] gap-x-4 items-center px-4 py-3 cursor-pointer transition-colors hover:bg-yellow-50/60 dark:hover:bg-yellow-900/10 ${idx > 0 ? "border-t border-gray-100 dark:border-gray-700/60" : ""}`}>
+                            className="grid grid-cols-[120px_75px_1fr_130px_120px_1fr_85px] gap-x-4 items-center px-4 py-3 rounded-lg border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 cursor-pointer transition-all duration-200 hover:border-[#E4EC04] hover:shadow-[0_0_14px_5px_rgba(228,236,4,0.2)] dark:hover:shadow-[0_0_14px_5px_rgba(228,236,4,0.13)]">
                             {rep.id_don ? (
                               <button
                                 className="text-xs font-bold text-primary hover:text-primary/70 transition-colors whitespace-nowrap text-left"

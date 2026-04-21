@@ -289,11 +289,11 @@ export function HoaDonPanel() {
                       const rep = items[0];
                       const maHD = rep.ma_hopdong || `HD${String(rep.id_hopdong || 0).padStart(5, "0")}`;
                       return (
-                        <div key={key} className="rounded-xl border border-[#E4EC04] bg-white dark:bg-gray-800 overflow-hidden">
-                          {items.map((h: any, idx: number) => (
+                        <div key={key} className="rounded-xl border border-gray-200 dark:border-gray-700/50 bg-gray-50/40 dark:bg-gray-800/20 p-1.5 space-y-1">
+                          {items.map((h: any) => (
                             <div key={h.id_hoadon}
                               onClick={() => setLocation(`/admin/invoices/${h.id_hoadon}`)}
-                              className={`grid grid-cols-[110px_100px_1fr_105px_115px_140px_80px] gap-x-4 items-center px-4 py-3 cursor-pointer transition-colors hover:bg-yellow-50/60 dark:hover:bg-yellow-900/10 ${idx > 0 ? "border-t border-gray-100 dark:border-gray-700/60" : ""}`}>
+                              className="grid grid-cols-[110px_100px_1fr_105px_115px_140px_80px] gap-x-4 items-center px-4 py-3 rounded-lg border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 cursor-pointer transition-all duration-200 hover:border-[#E4EC04] hover:shadow-[0_0_14px_5px_rgba(228,236,4,0.2)] dark:hover:shadow-[0_0_14px_5px_rgba(228,236,4,0.13)]">
                               <span className="text-xs font-bold text-primary whitespace-nowrap">{maHD}</span>
                               <button
                                 className="text-xs font-semibold text-gray-700 dark:text-gray-300 hover:text-primary transition-colors text-left whitespace-nowrap"
