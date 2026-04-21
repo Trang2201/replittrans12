@@ -15,7 +15,7 @@ paths = [ "/" ]
 localPort = 5000
 
 [services.development]
-run = "pnpm --filter @workspace/motorbike-rental run dev"
+run = "pnpm install && PORT=8080 pnpm --filter @workspace/api-server run dev & sleep 10 && PORT=5000 pnpm --filter @workspace/motorbike-rental run dev"
 
 [services.production]
 build = [ "pnpm", "--filter", "@workspace/motorbike-rental", "run", "build" ]
