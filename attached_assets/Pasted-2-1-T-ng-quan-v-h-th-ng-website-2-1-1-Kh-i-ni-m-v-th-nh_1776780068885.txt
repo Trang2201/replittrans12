@@ -1,0 +1,136 @@
+2.1. Tổng quan về hệ thống website
+2.1.1. Khái niệm và thành phần hệ thống website
+Hệ thống web là một phần mềm trực tuyến cho phép sự tương tác và chia sẻ thông tin giữa người dùng và doanh nghiệp. Hệ thống web bao gồm sự kết hợp giữa phần cứng, phần mềm và hạ tầng mạng, cùng phối hợp hoạt động để mang lại trải nghiệm trực tuyến hiệu quả và an toàn. Chúng được thiết kế để xử lý nhiều chức năng khác nhau, từ việc lưu trữ website và ứng dụng đến quản lý dữ liệu và các giao dịch trực tuyến. Hệ thống web đóng vai trò nền tảng trong việc kết nối doanh nghiệp với khách hàng, giúp doanh nghiệp tiếp cận được nhiều đối tượng hơn và cung cấp các dịch vụ mang tính cá nhân hóa, phù hợp với nhu cầu.
+Hệ thống web bao gồm nhiều thành phần quan trọng, mỗi thành phần đảm nhận một chức năng riêng, phối hợp với nhau để đảm bảo hệ thống hoạt động hiệu quả. Các thành phần chính bao gồm:
+Máy chủ (Server)
+Cơ sở dữ liệu (Database)
+Ngôn ngữ lập trình (Programming languages)
+Giao thức truyền thông (Communication protocols)
+Giao diện người dùng (User interface)
+Việc hiểu rõ các thành phần này và cách chúng tương tác với nhau là rất quan trọng trong quá trình phát triển, triển khai và vận hành hệ thống web.
+2.1.2. Kiến trúc hệ thống web
+Mô hình Client Server là một mô hình mạng máy tính gồm hai thành phần chính là client và server. Client sẽ là bên yêu cầu dịch vụ cài đặt cũng như lưu trữ tài nguyên từ server. Khi client gửi yêu cầu dữ liệu đến server qua Internet, server sẽ xử lý yêu cầu và gửi các gói dữ liệu cho client.
+Client: Trong kiến trúc client server, client là các máy tính hoặc thiết bị đầu cuối (còn gọi là host) được sử dụng để truy cập dịch vụ. Client gửi yêu cầu và có khả năng nhận thông tin cụ thể từ server – bên cung cấp dịch vụ.
+
+Server: Server là một máy chủ hoặc hệ thống chuyên dụng dùng để cung cấp các dịch vụ cho client. Thông thường, cấu hình của server rất mạnh và luôn được kết nối mạng để phục vụ client 24/7. Trong mô hình mạng client server, server giữ vai trò then chốt, đảm bảo hệ thống hoạt động ổn định và thông suốt.
+Kiểu kiến trúc Client-Server phổ biến:
+Mô hình 3 lớp (3-Tier) / N-Tier
+3-tiers là một kiến trúc kiểu client/server mà trong đó giao diện người dùng (UI-user interface), các quy tắc xử lý (BR-business rule hay BL-business logic), và việc lưu trữ dữ liệu được phát triển như những module độc lập, và hầu hết là được duy trì trên các nền tảng độc lập, và mô hình 3 tầng (3-tiers) được coi là một kiến trúc phần mềm và là một mẫu thiết kế.
+Mô hình 3-layer gồm có 3 phần chính:
+– Presentation Layer (GUI) : Lớp này có nhiệm vụ chính giao tiếp với người dùng. Nó gồm các thành phần giao diện (win form, web form,…) và thực hiện các công việc như nhập liệu, hiển thị dữ liêu, kiểm tra tính đúng đắn dữ liệu trước khi gọi lớp Business Logic Layer (BLL).
+– Business Logic Layer (BLL) : Layer này phân ra 2 thành nhiệm vụ :
+Đây là nơi đáp ứng các yêu cầu thao tác dữ liệu của GUI layer, xử lý chính nguồn dữ liệu từ Presentation Layer trước khi truyền xuống Data Access Layer và lưu xuống hệ quản trị CSDL.
+Đây còn là nơi kiểm tra các ràng buộc, tính toàn vẹn và hợp lệ dữ liệu, thực hiện tính toán và xử lý các yêu cầu nghiệp vụ, trước khi trả kết quả về Presentation Layer.
+– Data Access Layer (DAL) : Lớp này có chức năng giao tiếp với hệ quản trị CSDL như thực hiện các công việc liên quan đến lưu trữ và truy vấn dữ liệu ( tìm kiếm, thêm, xóa, sửa,…).
+2.2. Tổng quan phân tích và thiết kế hệ thống
+2.2.1. Khái niệm
+Phân tích và thiết kế hệ thống là một quy trình được nhiều tổ chức sử dụng nhằm đánh giá các tình huống kinh doanh cụ thể và đề xuất các giải pháp cải tiến thông qua những phương pháp tối ưu hơn. Các doanh nghiệp có thể áp dụng quy trình này để tái cấu trúc hoạt động hoặc đạt được các mục tiêu kinh doanh như tăng trưởng và lợi nhuận.
+Phân tích hệ thống là quá trình thu thập dữ liệu, diễn giải thông tin, xác định vấn đề và sử dụng kết quả để đề xuất hoặc xây dựng các giải pháp cải tiến hệ thống. Trong giai đoạn này, doanh nghiệp cũng xem xét các nhu cầu trong tương lai và đánh giá cách các cải tiến có thể đáp ứng những nhu cầu đó.
+Thiết kế hệ thống là quá trình trong đó tổ chức phát triển một hệ thống hoặc giải pháp mới nhằm bổ sung hoặc thay thế hệ thống hiện tại trong những điều kiện phù hợp. Chu trình thiết kế và phát triển này bao gồm các giai đoạn như lập kế hoạch, phân tích, thiết kế, triển khai và bảo trì.
+2.2.2. Quy trình phân tích và thiết kế hệ thống website
+Có rất nhiều tên gọi khác nhau cho vòng đời phân tích và thiết kế hệ thống. Tên gọi phổ biến nhất của quy trình này là Vòng đời phát triển hệ thống (SDLC), hay còn được biết đến với tên gọi vòng đời phát triển phần mềm hoặc vòng đời phát triển ứng dụng.
+1. Giai đoạn lập kế hoạch dự án (Project Planning Phase):
+Giai đoạn lập kế hoạch nhằm xác định mục tiêu, mục đích và kết quả mong muốn của dự án. Quản lý dự án sẽ làm việc với các bên liên quan (stakeholders) trong doanh nghiệp để xác định mục đích của dự án phần mềm và kết quả cần đạt được.
+2. Giai đoạn phân tích và kỹ thuật yêu cầu (Requirements Engineering Phase):
+Giai đoạn trước tập trung vào phân tích tổng quan, mục tiêu và ngân sách. Giai đoạn thứ hai đi sâu hơn vào việc lập kế hoạch chi tiết và phân tích để xác định các yêu cầu cụ thể của dự án.
+Quy trình kỹ thuật yêu cầu bao gồm các bước:
+Thu thập yêu cầu (Requirements Gathering): Chuyên viên phân tích nghiệp vụ thu thập yêu cầu thông qua phỏng vấn, quan sát, hội thảo và nhóm thảo luận.
+Phân tích yêu cầu (Requirements Analysis): Xác định nhu cầu và kỳ vọng của sản phẩm cuối cùng, đảm bảo phù hợp với mục tiêu kinh doanh.
+Phân loại yêu cầu: Bao gồm các nhóm: đầu vào, đầu ra, xử lý, hiệu năng và kiểm soát. Sau đó chia thành: Yêu cầu chức năng và yêu cầu phi chức năng.
+Ưu tiên yêu cầu: Xác định mức độ quan trọng: Quan trọng, Trung bình, Tùy chọn (có thể loại bỏ nếu cần giảm chi phí).
+3. Giai đoạn định nghĩa và tài liệu hóa yêu cầu (SRS Phase):
+Đây là bước quan trọng để ghi lại các yêu cầu đã thu thập ở giai đoạn trước.
+Tạo tài liệu SRS (Software Requirement Specification).
+Mô tả: Phần mềm làm gì, Hoạt động như thế nào.
+Tài liệu này đóng vai trò như một kế hoạch chi tiết cho quá trình phát triển, bao gồm:
+Vai trò của các bên tham gia.
+Cách hệ thống thực hiện các chức năng phức tạp.
+4. Giai đoạn thiết kế và tạo mẫu (Design & Prototyping Phase):
+Giai đoạn thiết kế xác định cách phần mềm sẽ hoạt động thông qua việc lựa chọn công nghệ và xây dựng cấu trúc hệ thống.
+Bao gồm:
+Kiến trúc hệ thống (Architecture)
+Giao diện và trải nghiệm người dùng (UI/UX)
+Bảo mật (Security)
+Ngôn ngữ lập trình và công nghệ
+Prototype/MVP (bản mẫu)
+Kết thúc giai đoạn này, doanh nghiệp và người dùng sẽ có cái nhìn tổng quan về sản phẩm.
+5. Giai đoạn phát triển (Development Phase):
+Đây là giai đoạn lập trình thực tế. Quá trình này phụ thuộc rất lớn vào: Tài liệu yêu cầu và kết quả phân tích trước đó. Nếu các giai đoạn trước sai, việc phát triển sẽ đi sai hướng. Vì vậy, đây là một trong những giai đoạn nhạy cảm nhất của SDLC.
+6. Giai đoạn kiểm thử và bảo mật (Testing Phase):
+Mục tiêu là đảm bảo phần mềm hoạt động đúng và an toàn. Các loại kiểm thử:
+Kiểm thử đơn vị (Unit Testing).
+Kiểm thử tích hợp (Integration Testing).
+Kiểm thử hệ thống (System Testing).
+Kiểm thử hiệu năng (Performance Testing).
+Kiểm thử bảo mật (Security Testing).
+Kiểm thử xâm nhập (Penetration Testing).
+Kiểm thử khả dụng (Usability Testing).
+Kiểm thử chấp nhận người dùng (UAT).
+7. Giai đoạn triển khai (Deployment Phase):
+Sau khi phát triển và kiểm thử, phần mềm sẽ được đưa vào môi trường thực tế.
+Đảm bảo không còn lỗi.
+Cập nhật theo tiêu chuẩn ngành.
+Có thể triển khai thử nghiệm (canary release).
+Sau đó, hệ thống chính thức hoạt động và sẵn sàng nhận phản hồi từ người dùng.
+8. Giai đoạn bảo trì và hỗ trợ (Maintenance Phase):
+Sau khi triển khai, hệ thống cần được duy trì và cải tiến:
+Cập nhật và nâng cấp.
+Sửa lỗi.
+Giảm thiểu rủi ro.
+Thích nghi với yêu cầu mới.
+2.2.3. Các công cụ mô hình hóa hệ thống
+Use Case Diagram
+Use Case Diagram là biểu đồ trực quan mô tả các trường hợp sử dụng của hệ thống, người dùng tham gia và các tương tác giữa người dùng với hệ thống nhằm hiểu rõ chức năng và phạm vi hệ thống.
+BPMN
+BPMN (Business Process Modeling Notation) là tập hợp các ký hiệu chuẩn dùng để mô tả quy trình kinh doanh của doanh nghiệp/tổ chức dưới dạng đồ hoạ dễ hiểu. Thông qua BPMN, các bên liên quan sẽ làm việc với một quy trình nhiệm vụ đồng nhất, từ đó giúp nâng cao hiệu quả công việc.
+DFD
+Data Flow Diagram hay còn gọi là sơ đồ luồng dữ liệu, là một công cụ mô hình hóa trực quan minh họa cách dữ liệu di chuyển qua các quy trình trong một hệ thống. Data Flow Diagram tập trung vào việc biểu thị dòng chảy thông tin từ nguồn đầu vào đến điểm lưu trữ và điểm đầu ra, qua đó giúp người dùng thấy được cách thức dữ liệu được xử lý, truyền tải giữa các chức năng hoặc tiến trình khác nhau trong hệ thống.
+ERD
+ERD là gì? ERD, hay sơ đồ thực thể liên kết, là một dạng biểu đồ thể hiện mối quan hệ giữa các thực thể (entity) trong hệ thống. Ra đời từ những năm 1976, phương pháp ERD được Peter Chen phát triển nhằm giúp người dùng dễ dàng hình dung được cấu trúc và tổ chức của một hệ thống cơ sở dữ liệu phức tạp. Trong ERD, mỗi phần tử trong cơ sở dữ liệu đều được biểu diễn qua các ký hiệu cụ thể, từ đó giúp việc xây dựng và hiểu cơ sở dữ liệu trở nên đơn giản và trực quan hơn. Các thành phần của ERD thường bao gồm thực thể, thuộc tính và mối quan hệ giữa các thực thể.
+2.2.4. Các cách xây dựng sự hiện diện cho hệ thống website sau khi triển khai
+1. Content Marketing: Xây dựng uy tín và niềm tin.
+Content marketing là một trong những chiến lược digital marketing mạnh mẽ nhất hiện có. Đối với các công ty phát triển phần mềm, content marketing cho phép bạn giáo dục khách hàng, cung cấp giá trị và định vị công ty như một người dẫn dắt tư duy.
+Tại sao Content Marketing hiệu quả:
+Xây dựng độ tin cậy: Bằng cách chia sẻ nội dung chuyên sâu, mang tính thông tin về các chủ đề như ngôn ngữ lập trình, thực tiễn tốt nhất trong phát triển phần mềm và các case study, bạn có thể định vị công ty là chuyên gia.
+Cải thiện SEO: Nội dung chất lượng cao, được tối ưu tốt giúp cải thiện thứ hạng SEO của website, từ đó thu hút lưu lượng truy cập tự nhiên.
+Tương tác: Việc đăng tải nội dung hữu ích một cách nhất quán giúp tăng tương tác và xây dựng mối quan hệ lâu dài với khách hàng tiềm năng.
+2. SEO: Tạo lưu lượng truy cập tự nhiên.
+SEO là một chiến lược quan trọng có thể ảnh hưởng đáng kể đến thành công của digital marketing. Nếu bạn muốn khách hàng tiềm năng tìm thấy dịch vụ của bạn khi họ tìm kiếm giải pháp phát triển phần mềm, bạn cần tối ưu website cho công cụ tìm kiếm.
+Tại sao SEO quan trọng:
+Tăng khả năng hiển thị: Website xếp hạng cao → dễ được tìm thấy.
+Lưu lượng truy cập mục tiêu: Thu hút đúng đối tượng quan tâm.
+Hiệu quả chi phí: Không cần chi liên tục như quảng cáo.
+Cách triển khai SEO:
+On-page SEO: Tối ưu từ khóa, tiêu đề, mô tả.
+Technical SEO: Website nhanh, thân thiện mobile.
+Link building: Xây dựng backlink chất lượng.
+Local SEO: Tối ưu tìm kiếm theo khu vực.
+3. Social Media Marketing: Tương tác và kết nối với khách hàng
+Các nền tảng mạng xã hội mang lại cơ hội tuyệt vời để tương tác với khách hàng, chia sẻ thông tin và quảng bá dịch vụ. Tại sao Social Media hiệu quả:
+Nhận diện thương hiệu.
+Kết nối (networking).
+Tạo khách hàng tiềm năng.
+4. Quảng cáo PPC: Hiển thị tức thì.
+PPC là cách mạnh mẽ để quảng bá dịch vụ phần mềm. Tại sao PPC hiệu quả:
+Kết quả ngay lập tức.
+Nhắm mục tiêu chính xác.
+Đo lường ROI dễ dàng.
+5. Email Marketing: Nuôi dưỡng khách hàng tiềm năng và giữ chân khách hàng.
+Email marketing là công cụ hiệu quả để duy trì liên lạc và chuyển đổi khách hàng.
+Giao tiếp trực tiếp.
+Nuôi dưỡng khách hàng.
+Chi phí thấp.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
