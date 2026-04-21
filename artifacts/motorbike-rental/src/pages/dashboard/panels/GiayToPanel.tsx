@@ -152,7 +152,7 @@ export function GiayToPanel() {
             }
             return (
               <div className="min-w-[860px] space-y-3">
-                <div className="grid grid-cols-[120px_75px_1fr_130px_120px_1fr_85px] gap-x-4 items-center px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900">
+                <div className="grid grid-cols-[120px_95px_1fr_130px_120px_1fr_85px] gap-x-4 items-center px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900">
                   {["Mã đơn thuê", "Mã Giấy Tờ", "Người lái", "Loại giấy tờ", "Trạng thái", "Ghi chú", "File"].map((h, i) => (
                     <span key={i} className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide whitespace-nowrap">{h}</span>
                   ))}
@@ -168,7 +168,7 @@ export function GiayToPanel() {
                         return (
                           <div key={g.id_giayto}
                             onClick={() => setSelectedGT(g)}
-                            className="grid grid-cols-[120px_75px_1fr_130px_120px_1fr_85px] gap-x-4 items-center px-[10px] py-3 rounded-lg border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 cursor-pointer transition-all duration-200 hover:border-[#E4EC04] hover:shadow-[0_0_14px_5px_rgba(228,236,4,0.2)] dark:hover:shadow-[0_0_14px_5px_rgba(228,236,4,0.13)]">
+                            className="grid grid-cols-[120px_95px_1fr_130px_120px_1fr_85px] gap-x-4 items-center px-[10px] py-3 rounded-lg border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 cursor-pointer transition-all duration-200 hover:border-[#E4EC04] hover:shadow-[0_0_14px_5px_rgba(228,236,4,0.2)] dark:hover:shadow-[0_0_14px_5px_rgba(228,236,4,0.13)]">
                             {rep.id_don ? (
                               <button
                                 className="text-xs font-bold text-primary hover:text-primary/70 transition-colors whitespace-nowrap text-left"
