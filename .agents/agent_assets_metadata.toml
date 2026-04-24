@@ -1,0 +1,74 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "OlId9PjfXXd0ORTyU8Egt"
+uri = "file://artifacts/motorbike-rental/public/images/xe-1-a.png"
+type = "image"
+title = "Wave Alpha side studio"
+
+[[generated]]
+id = "7xPuI84PSMPbhk4YUoCZF"
+uri = "file://artifacts/motorbike-rental/public/images/xe-1-b.png"
+type = "image"
+title = "Wave Alpha street angle"
+
+[[generated]]
+id = "1jDhZLV8JHih6lN8viv3q"
+uri = "file://artifacts/motorbike-rental/public/images/xe-2-a.png"
+type = "image"
+title = "Exciter 155 studio"
+
+[[generated]]
+id = "98fc-ZVlkkwBjq-0BFO5w"
+uri = "file://artifacts/motorbike-rental/public/images/xe-2-b.png"
+type = "image"
+title = "Exciter 155 dynamic"
+
+[[generated]]
+id = "zggOIrGF2zrM4xEHG9F1r"
+uri = "file://artifacts/motorbike-rental/public/images/xe-3-a.png"
+type = "image"
+title = "Air Blade studio"
+
+[[generated]]
+id = "gRndsQI3FAue8InZIKnY5"
+uri = "file://artifacts/motorbike-rental/public/images/xe-3-b.png"
+type = "image"
+title = "Air Blade street"
+
+[[generated]]
+id = "o84qVOe2YOr-5k2nVU--H"
+uri = "file://artifacts/motorbike-rental/public/images/xe-4-a.png"
+type = "image"
+title = "SH Mode studio"
+
+[[generated]]
+id = "qKxwuj3TFJfMgaVl4V83j"
+uri = "file://artifacts/motorbike-rental/public/images/xe-4-b.png"
+type = "image"
+title = "SH Mode lifestyle"
+
+[[generated]]
+id = "qggQd77Y0wNGY11va0uQI"
+uri = "file://artifacts/motorbike-rental/public/images/xe-5-a.png"
+type = "image"
+title = "NVX 155 studio"
+
+[[generated]]
+id = "wdw9mGKiRI8pOLIKbzbv-"
+uri = "file://artifacts/motorbike-rental/public/images/xe-5-b.png"
+type = "image"
+title = "NVX 155 dynamic"
+
+[[generated]]
+id = "5M9iex3-KcJIc9i2kbkoQ"
+uri = "file://artifacts/motorbike-rental/public/images/xe-6-a.png"
+type = "image"
+title = "Vision 110 studio"
+
+[[generated]]
+id = "62shuewlJmQM2yVhYQhXE"
+uri = "file://artifacts/motorbike-rental/public/images/xe-6-b.png"
+type = "image"
+title = "Vision 110 street"
