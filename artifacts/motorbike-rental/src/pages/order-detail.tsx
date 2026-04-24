@@ -1324,9 +1324,25 @@ function CustomerOrderView({ o, onCancel, onRefresh }: { o: any; onCancel: () =>
             <p className="text-sm font-medium text-blue-800 dark:text-blue-300">Hợp đồng chờ ký</p>
           </div>
           <p className="text-xs text-blue-700/70 dark:text-blue-400/70">Vui lòng ký hợp đồng để tiến hành đặt cọc và nhận xe.</p>
+          {o.han_ky_hop_dong && (
+            <p className="text-xs text-amber-600 dark:text-amber-400 font-medium">
+              ⏳ Hạn ký:{" "}
+              {new Date(o.han_ky_hop_dong).toLocaleString("vi-VN", {
+                day: "2-digit", month: "2-digit", year: "numeric",
+                hour: "2-digit", minute: "2-digit",
+              })}
+              {" "}— nếu quá hạn đơn sẽ tự động bị hủy.
+            </p>
+          )}
           <Button className="w-full gap-2" onClick={() => setShowSignModal(true)}>
             <PenLine className="w-4 h-4" />Ký hợp đồng
           </Button>
+          <button
+            onClick={onCancel}
+            className="w-full py-2 rounded-lg border border-destructive/40 text-destructive text-sm font-medium hover:bg-destructive/5 transition-colors"
+          >
+            Hủy đơn thuê
+          </button>
         </div>
       )}
 
