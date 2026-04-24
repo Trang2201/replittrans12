@@ -72,3 +72,15 @@ id = "62shuewlJmQM2yVhYQhXE"
 uri = "file://artifacts/motorbike-rental/public/images/xe-6-b.png"
 type = "image"
 title = "Vision 110 street"
+
+[[generated]]
+id = "hJdOYXlyVoHLqGpgflR2x"
+uri = "file://artifacts/motorbike-rental/public/images/xe-7-a.png"
+type = "image"
+title = "PCX 125 studio white"
+
+[[generated]]
+id = "PiDepr09bjOUBJo4CHtG2"
+uri = "file://artifacts/motorbike-rental/public/images/xe-7-b.png"
+type = "image"
+title = "PCX 125 urban lifestyle"
