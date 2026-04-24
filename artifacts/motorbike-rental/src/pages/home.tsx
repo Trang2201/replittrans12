@@ -103,7 +103,7 @@ const SLIDES = Array.from({ length: Math.ceil(ALL_REVIEWS.length / PER_SLIDE) },
 );
 
 export default function Home() {
-  const { data: bikesRes, isLoading } = useListXe({ limit: 4, trang_thai: 'san_sang' }, { query: { refetchInterval: 30000 } });
+  const { data: bikesRes, isLoading } = useListXe({ limit: 8 }, { query: { refetchInterval: 30000 } });
   const { t } = useLang();
   const [slide, setSlide] = useState(0);
   const prev = () => setSlide(s => (s - 1 + SLIDES.length) % SLIDES.length);
