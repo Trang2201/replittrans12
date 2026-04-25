@@ -2875,11 +2875,21 @@ export function BaoCaoPanel() {
         }));
         break;
       case "doanhthu":
-        rows = (reportData.transactions?.length ? reportData.transactions : reportData.trend || []).map((t: any) =>
-          t.id_hoa_don != null
-            ? { "Mã hóa đơn": t.id_hoa_don, "Khách hàng": t.ten_khach, "Ngày giao dịch": t.ngay_dat, "Số tiền (đ)": Number(t.so_tien || 0), "Phương thức": t.loai_tt, "Trạng thái": t.trang_thai }
-            : { "Kỳ": t.label, "Doanh thu (đ)": Number(t.doanh_thu || 0), "Số đơn": Number(t.don || 0) }
-        );
+        if (reportData.transactions?.length) {
+          rows = reportData.transactions.map((t: any) => ({
+            "Mã hóa đơn": t.id_hoadon,
+            "Khách hàng": t.ten_khach,
+            "Ngày giao dịch": t.ngay_dat,
+            "Số tiền (đ)": Number(t.so_tien || 0),
+            "Phương thức": t.loai_tt || "—",
+            "Trạng thái": t.trang_thai,
+          }));
+        } else {
+          rows = (reportData.trend || []).map((t: any) => ({
+            "Kỳ": t.label,
+            "Doanh thu (đ)": Number(t.doanh_thu || 0),
+          }));
+        }
         break;
       case "donthue":
         rows = (reportData.trend || []).map((r: any) => ({
