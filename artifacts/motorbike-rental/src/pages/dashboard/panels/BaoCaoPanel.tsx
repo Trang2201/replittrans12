@@ -24,7 +24,7 @@ import {
   BAOTRI_LOAI_LBL, CONGVIEC_LOAI_LBL,
   PRIORITY_LBL, PRIORITY_COLOR,
   DON_STATUS_LBL, XE_STATUS_LBL, TICKET_STATUS_LBL, BAOTRI_STATUS_LBL, CONGVIEC_STATUS_LBL,
-  exportXLSX,
+  exportXLSX, exportXLSXMulti,
 } from "./shared";
 
 function ChartCard({ title, children, className = "" }: { title: React.ReactNode; children: React.ReactNode; className?: string }) {
@@ -2854,7 +2854,7 @@ export function BaoCaoPanel() {
     setTimeout(() => setIsManualRefreshing(false), 1000);
   };
 
-  const handleExport = () => {
+  const handleExport = async () => {
     if (!reportData) { alert("Chưa có dữ liệu để xuất"); return; }
     const fname = `${activeTab}-${startISO}-${endISO}.xlsx`;
     const sheetNames: Record<string, string> = {
@@ -2874,23 +2874,111 @@ export function BaoCaoPanel() {
           "Số đơn thuê": Number(r.don || 0),
         }));
         break;
-      case "doanhthu":
-        if (reportData.transactions?.length) {
-          rows = reportData.transactions.map((t: any) => ({
-            "Mã hóa đơn": t.id_hoadon,
-            "Khách hàng": t.ten_khach,
-            "Ngày giao dịch": t.ngay_dat,
-            "Số tiền (đ)": Number(t.so_tien || 0),
-            "Phương thức": t.loai_tt || "—",
-            "Trạng thái": t.trang_thai,
-          }));
-        } else {
-          rows = (reportData.trend || []).map((t: any) => ({
-            "Kỳ": t.label,
-            "Doanh thu (đ)": Number(t.doanh_thu || 0),
-          }));
-        }
-        break;
+      case "doanhthu": {
+        const _DOW_LBL = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+        const _dowMap: Record<number, any> = {};
+        (reportData.by_thu || []).forEach((x: any) => { _dowMap[Number(x.dow)] = x; });
+        const _DURATION_BUCKETS = ["1 ngày", "2 ngày", "3–5 ngày", "6–10 ngày", "11–30 ngày", "30+ ngày"];
+        const _buckets = [0, 0, 0, 0, 0, 0];
+        (reportData.by_thoiluong || []).forEach((x: any) => {
+          const d = Number(x.so_ngay); const n = Number(x.so_don);
+          if (d <= 1) _buckets[0] += n;
+          else if (d === 2) _buckets[1] += n;
+          else if (d <= 5) _buckets[2] += n;
+          else if (d <= 10) _buckets[3] += n;
+          else if (d <= 30) _buckets[4] += n;
+          else _buckets[5] += n;
+        });
+        await exportXLSXMulti(fname, [
+          {
+            sheetName: "Tóm tắt",
+            rows: [
+              { "Chỉ số": "Tổng doanh thu (đ)", "Giá trị": Number(reportData.tong_doanh_thu ?? 0) },
+              { "Chỉ số": "Số đơn thuê", "Giá trị": Number(reportData.so_don ?? 0) },
+              { "Chỉ số": "Giá trị đơn trung bình (đ)", "Giá trị": Number(reportData.avg_don ?? 0) },
+              { "Chỉ số": "Tăng trưởng so kỳ trước (%)", "Giá trị": Number(reportData.growth ?? 0) },
+              { "Chỉ số": "Dự kiến doanh thu tháng tới (đ)", "Giá trị": Number(reportData.du_kien_doanh_thu ?? 0) },
+            ],
+          },
+          {
+            sheetName: "Xu hướng",
+            rows: (reportData.trend || []).map((r: any) => ({
+              "Kỳ": r.label,
+              "Doanh thu (đ)": Number(r.doanh_thu || 0),
+            })),
+          },
+          {
+            sheetName: "Theo thứ trong tuần",
+            rows: [1, 2, 3, 4, 5, 6, 0].map(dow => ({
+              "Thứ": _DOW_LBL[dow],
+              "Doanh thu (đ)": Number(_dowMap[dow]?.doanh_thu || 0),
+              "Số đơn": Number(_dowMap[dow]?.so_don || 0),
+            })),
+          },
+          {
+            sheetName: "Thời lượng thuê",
+            rows: _DURATION_BUCKETS.map((name, i) => ({
+              "Nhóm thời lượng": name,
+              "Số đơn": _buckets[i],
+            })).filter(r => r["Số đơn"] > 0),
+          },
+          {
+            sheetName: "Theo hãng xe",
+            rows: [...(reportData.by_hang_xe || [])].sort((a: any, b: any) => b.doanh_thu - a.doanh_thu).map((x: any) => ({
+              "Hãng xe": x.hang_xe || "Khác",
+              "Doanh thu (đ)": Number(x.doanh_thu),
+            })),
+          },
+          {
+            sheetName: "Theo loại xe",
+            rows: [...(reportData.by_loai_xe || [])].sort((a: any, b: any) => b.doanh_thu - a.doanh_thu).map((x: any) => ({
+              "Loại xe": XE_LOAI_LBL[x.loai_xe] || x.loai_xe || "Khác",
+              "Doanh thu (đ)": Number(x.doanh_thu),
+            })),
+          },
+          {
+            sheetName: "Theo khách hàng",
+            rows: [...(reportData.by_khach || [])].sort((a: any, b: any) => b.doanh_thu - a.doanh_thu).map((x: any) => ({
+              "Khách hàng": x.ten || "Ẩn danh",
+              "Doanh thu (đ)": Number(x.doanh_thu),
+            })),
+          },
+          {
+            sheetName: "Theo từng xe",
+            rows: [...(reportData.rev_by_xe || [])].sort((a: any, b: any) => b.doanh_thu - a.doanh_thu).map((x: any) => ({
+              "Tên xe": x.ten_xe || "—",
+              "Biển số": x.bien_so || "—",
+              "Doanh thu (đ)": Number(x.doanh_thu),
+            })),
+          },
+          {
+            sheetName: "Phí phát sinh",
+            rows: (reportData.phi_phat_sinh || []).map((x: any) => ({
+              "Loại phí": x.ten_chi_phi || "—",
+              "Xe": x.ten_xe ? `${x.ten_xe}${x.bien_so ? ` (${x.bien_so})` : ""}` : "—",
+              "Phụ kiện": x.ten_phukien || "—",
+              "Số lần": Number(x.so_lan || 0),
+              "Tổng tiền (đ)": Number(x.tong_tien || 0),
+            })),
+          },
+          {
+            sheetName: "Danh sách đơn thuê",
+            rows: (reportData.don_thue_list || []).map((t: any) => ({
+              "Mã đơn": `DH${String(t.id_don).padStart(5, "0")}`,
+              "Khách hàng": t.ten_khach || "—",
+              "Xe": t.ten_xe || "—",
+              "Biển số": t.bien_so || "—",
+              "Loại xe": XE_LOAI_LBL[t.loai_xe] || t.loai_xe || "—",
+              "Ngày đặt": t.ngay_dat || "—",
+              "Ngày thuê": t.ngay_thue || "—",
+              "Ngày trả": t.ngay_tra || "—",
+              "Tổng tiền thuê (đ)": Number(t.tong_gia_thue || 0),
+              "Trạng thái": DON_STATUS_LBL[t.trang_thai] || t.trang_thai || "—",
+            })),
+          },
+        ]);
+        return;
+      }
       case "donthue":
         rows = (reportData.trend || []).map((r: any) => ({
           "Kỳ": r.label,

@@ -581,6 +581,68 @@ export function SharedDateRangePicker({ tuNgay, denNgay, quickLabel, onQuickChan
   );
 }
 
+function _applySheetStyle(worksheet: any, rows: Record<string, any>[]) {
+  const keys = Object.keys(rows[0]);
+  worksheet.columns = keys.map((key: string) => ({ header: key, key, width: 18 }));
+  const headerRow = worksheet.getRow(1);
+  headerRow.height = 22;
+  headerRow.eachCell((cell: any) => {
+    cell.font = { bold: true, color: { argb: "FF000000" }, size: 11 };
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE4EC04" } };
+    cell.alignment = { horizontal: "center", vertical: "middle", wrapText: false };
+    cell.border = {
+      top: { style: "thin", color: { argb: "FF000000" } },
+      left: { style: "thin", color: { argb: "FF000000" } },
+      bottom: { style: "thin", color: { argb: "FF000000" } },
+      right: { style: "thin", color: { argb: "FF000000" } },
+    };
+  });
+  rows.forEach((row: Record<string, any>) => {
+    const values = keys.map((k: string) => row[k] ?? "");
+    const dataRow = worksheet.addRow(values);
+    dataRow.eachCell((cell: any, colIdx: number) => {
+      const val = row[keys[colIdx - 1]];
+      if (typeof val === "number") {
+        cell.alignment = { horizontal: "right", vertical: "middle" };
+        if (Number.isInteger(val)) cell.numFmt = "#,##0";
+        else cell.numFmt = "#,##0.00";
+      } else {
+        cell.alignment = { horizontal: "left", vertical: "middle" };
+      }
+    });
+  });
+  worksheet.columns.forEach((col: any) => {
+    let maxLen = (col.header as string)?.length ?? 10;
+    col.eachCell?.({ includeEmpty: false }, (cell: any) => {
+      const len = cell.value != null ? String(cell.value).length : 0;
+      if (len > maxLen) maxLen = len;
+    });
+    col.width = Math.min(Math.max(maxLen + 4, 12), 60);
+  });
+  worksheet.views = [{ state: "frozen", ySplit: 1 }];
+}
+
+export async function exportXLSXMulti(filename: string, sheets: { sheetName: string; rows: Record<string, any>[] }[]) {
+  const nonEmpty = sheets.filter(s => s.rows.length > 0);
+  if (!nonEmpty.length) { alert("Không có dữ liệu để xuất"); return; }
+  const ExcelJS = (await import("exceljs")).default;
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = "Hưng Thịnh";
+  workbook.created = new Date();
+  nonEmpty.forEach(({ sheetName, rows }) => {
+    const worksheet = workbook.addWorksheet(sheetName);
+    _applySheetStyle(worksheet, rows);
+  });
+  const buffer = await workbook.xlsx.writeBuffer();
+  const blob = new Blob([buffer as ArrayBuffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename.endsWith(".xlsx") ? filename : filename.replace(/\.[^.]+$/, "") + ".xlsx";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export async function exportXLSX(filename: string, rows: Record<string, any>[], sheetName = "Báo cáo") {
   if (!rows.length) { alert("Không có dữ liệu để xuất"); return; }
   const ExcelJS = (await import("exceljs")).default;
