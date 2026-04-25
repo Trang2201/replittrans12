@@ -24,7 +24,7 @@ import {
   BAOTRI_LOAI_LBL, CONGVIEC_LOAI_LBL,
   PRIORITY_LBL, PRIORITY_COLOR,
   DON_STATUS_LBL, XE_STATUS_LBL, TICKET_STATUS_LBL, BAOTRI_STATUS_LBL, CONGVIEC_STATUS_LBL,
-  exportXLSX, exportXLSXMulti,
+  exportXLSXMulti,
 } from "./shared";
 
 function ChartCard({ title, children, className = "" }: { title: React.ReactNode; children: React.ReactNode; className?: string }) {
@@ -366,12 +366,6 @@ function TabTongQuan({ data, stats }: { data?: any; stats: any }) {
         </div>
       </div>
 
-      <div className="flex justify-end">
-        <button onClick={() => exportXLSX("tongquan.xlsx", csvData, "Tổng quan")}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 transition-colors">
-          <Download className="w-3.5 h-3.5" />Xuất Excel
-        </button>
-      </div>
     </div>
   );
 }
@@ -744,12 +738,6 @@ function TabDoanhThu({ data }: { data: any }) {
             </tbody>
           </table>
         </div>
-        <div className="flex justify-end mt-3">
-          <button onClick={() => exportXLSX("don-thue.xlsx", filteredList.map(t => ({ "Mã đơn": `DH${String(t.id_don).padStart(5,"0")}`, "Khách hàng": t.ten_khach, "Xe": t.ten_xe, "Biển số": t.bien_so, "Loại xe": XE_LOAI_LBL[t.loai_xe] || t.loai_xe, "Ngày đặt": t.ngay_dat, "Ngày thuê": t.ngay_thue, "Ngày trả": t.ngay_tra, "Tổng tiền (đ)": t.tong_gia_thue, "Trạng thái": DON_STATUS_LBL[t.trang_thai] || t.trang_thai })), "Đơn thuê")}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 transition-colors">
-            <Download className="w-3.5 h-3.5" />Xuất Excel
-          </button>
-        </div>
       </ChartCard>
     </div>
   );
@@ -861,12 +849,6 @@ function TabDonThue({ data }: { data: any }) {
       )}
 
 
-      <div className="flex justify-end">
-        <button onClick={() => exportXLSX("don-thue.xlsx", trend.map((r: any) => ({ "Kỳ": r.label, "Tổng đơn": Number(r.don || 0), "Hoàn thành": Number(r.hoan_thanh || 0), "Hủy": Number(r.huy || 0) })), "Đơn thuê")}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 transition-colors">
-          <Download className="w-3.5 h-3.5" />Xuất Excel
-        </button>
-      </div>
     </div>
   );
 }
@@ -1311,16 +1293,6 @@ function TabKhachHang({ data }: { data: any }) {
               })}
             </tbody>
           </table>
-        </div>
-        <div className="flex justify-end mt-3">
-          <button onClick={() => exportXLSX("khach-hang.xlsx", filteredList.map((k: any) => ({
-            "Tên khách hàng": k.ten, "Giới tính": GT_MAP[k.gioi_tinh] || "—",
-            "Số đơn thuê": Number(k.so_don || 0), "Tổng chi tiêu (đ)": Number(k.tong_chi || 0),
-            "TB/đơn (đ)": Number(k.avg_don || 0), "Lần thuê cuối": k.lan_cuoi || "—", "Phân loại": k.loai_khach || "—",
-          })), "Khách hàng")}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 transition-colors">
-            <Download className="w-3.5 h-3.5" />Xuất Excel
-          </button>
         </div>
       </ChartCard>
     </div>
@@ -2857,23 +2829,67 @@ export function BaoCaoPanel() {
   const handleExport = async () => {
     if (!reportData) { alert("Chưa có dữ liệu để xuất"); return; }
     const fname = `${activeTab}-${startISO}-${endISO}.xlsx`;
-    const sheetNames: Record<string, string> = {
-      tongquan: "Tổng quan", doanhthu: "Doanh thu", donthue: "Đơn thuê",
-      khachhang: "Khách hàng", xe: "Xe", baotri: "Bảo trì",
-      congviec: "Công việc", ticket: "Ticket", khuyenmai: "Khuyến mãi", danhgia: "Đánh giá",
-    };
-    const sheetName = sheetNames[activeTab] || activeTab;
-
-    let rows: Record<string, any>[] = [];
-
     switch (activeTab) {
       case "tongquan":
-        rows = (reportData.trend || []).map((r: any) => ({
-          "Kỳ": r.label,
-          "Doanh thu (đ)": Number(r.doanh_thu || 0),
-          "Số đơn thuê": Number(r.don || 0),
-        }));
-        break;
+        await exportXLSXMulti(fname, [
+          {
+            sheetName: "Tóm tắt",
+            rows: [
+              { "Chỉ số": "Doanh thu kỳ này (đ)", "Giá trị": Number(reportData.summary?.doanh_thu ?? 0) },
+              { "Chỉ số": "Đơn thuê kỳ này", "Giá trị": Number(reportData.summary?.don ?? 0) },
+              { "Chỉ số": "Khách hàng", "Giá trị": Number(reportData.summary?.khach ?? 0) },
+              { "Chỉ số": "Tổng xe", "Giá trị": Number(reportData.summary?.xe ?? 0) },
+              { "Chỉ số": "Ticket đang mở", "Giá trị": Number(stats?.ticket_chua_xu_ly ?? 0) },
+            ],
+          },
+          {
+            sheetName: "Xu hướng DT & Đơn",
+            rows: (reportData.trend || []).map((r: any) => ({
+              "Kỳ": r.label,
+              "Doanh thu (đ)": Number(r.doanh_thu || 0),
+              "Số đơn thuê": Number(r.don || 0),
+            })),
+          },
+          {
+            sheetName: "DT theo hãng xe",
+            rows: (reportData.revenue_by_hang || []).map((x: any) => ({
+              "Hãng xe": x.hang_xe || "Khác",
+              "Doanh thu (đ)": Number(x.doanh_thu || 0),
+            })),
+          },
+          {
+            sheetName: "DT theo khách hàng",
+            rows: (reportData.revenue_by_khach || []).map((x: any) => ({
+              "Khách hàng": x.ten || "Ẩn danh",
+              "Doanh thu (đ)": Number(x.doanh_thu || 0),
+            })),
+          },
+          {
+            sheetName: "Trạng thái đội xe",
+            rows: (reportData.xe_by_status || []).map((x: any) => ({
+              "Trạng thái": XE_STATUS_LBL[x.trang_thai] || x.trang_thai,
+              "Số xe": Number(x.value || 0),
+            })),
+          },
+          {
+            sheetName: "Trạng thái đơn thuê",
+            rows: (reportData.don_by_status || []).map((x: any) => ({
+              "Trạng thái": DON_STATUS_LBL[x.trang_thai] || x.trang_thai,
+              "Số đơn": Number(x.value || 0),
+            })),
+          },
+          {
+            sheetName: "Bảo trì gần đây",
+            rows: (reportData.baotri_recent || []).map((b: any) => ({
+              "Xe": b.ten_xe || "—",
+              "Biển số": b.bien_so || "—",
+              "Loại": BAOTRI_LOAI_LBL[b.loai_bao_tri] || b.loai_bao_tri || "—",
+              "Trạng thái": BAOTRI_STATUS_LBL[b.trang_thai] || b.trang_thai || "—",
+              "Ngày bắt đầu": b.ngay_bat_dau || "—",
+            })),
+          },
+        ]);
+        return;
       case "doanhthu": {
         const _DOW_LBL = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
         const _dowMap: Record<number, any> = {};
@@ -2980,78 +2996,402 @@ export function BaoCaoPanel() {
         return;
       }
       case "donthue":
-        rows = (reportData.trend || []).map((r: any) => ({
-          "Kỳ": r.label,
-          "Tổng đơn": Number(r.don || 0),
-          "Hoàn thành": Number(r.hoan_thanh || 0),
-          "Hủy": Number(r.huy || 0),
-        }));
-        break;
+        await exportXLSXMulti(fname, [
+          {
+            sheetName: "Tóm tắt",
+            rows: [
+              { "Chỉ số": "Tổng đơn thuê", "Giá trị": Number(reportData.tong ?? 0) },
+              { "Chỉ số": "Đang thuê", "Giá trị": Number(reportData.dang_thue ?? 0) },
+              { "Chỉ số": "Hoàn tất", "Giá trị": Number(reportData.hoan_tat ?? 0) },
+              { "Chỉ số": "Đã hủy", "Giá trị": Number(reportData.huy ?? 0) },
+            ],
+          },
+          {
+            sheetName: "Xu hướng đơn",
+            rows: (reportData.trend || []).map((r: any) => ({
+              "Kỳ": r.label,
+              "Tổng đơn": Number(r.don || 0),
+              "Hoàn thành": Number(r.hoan_thanh || 0),
+              "Hủy": Number(r.huy || 0),
+            })),
+          },
+          {
+            sheetName: "Trạng thái đơn",
+            rows: (reportData.by_status || []).map((x: any) => ({
+              "Trạng thái": DON_STATUS_LBL[x.trang_thai] || x.trang_thai,
+              "Số đơn": Number(x.value || 0),
+            })),
+          },
+          {
+            sheetName: "Theo hãng xe",
+            rows: (reportData.by_hang_xe || []).map((x: any) => ({
+              "Hãng xe": x.hang_xe || "Khác",
+              "Số đơn": Number(x.so_don || 0),
+            })),
+          },
+          {
+            sheetName: "Theo loại xe",
+            rows: (reportData.by_loai_xe || []).map((x: any) => ({
+              "Loại xe": XE_LOAI_LBL[x.loai_xe] || x.loai_xe,
+              "Số đơn": Number(x.so_don || 0),
+            })),
+          },
+          {
+            sheetName: "Theo khách hàng",
+            rows: (reportData.by_khach || []).map((x: any) => ({
+              "Khách hàng": x.ten || "Ẩn danh",
+              "Số đơn": Number(x.so_don || 0),
+            })),
+          },
+        ]);
+        return;
       case "khachhang":
-        rows = (reportData.list || []).map((k: any) => ({
-          "Tên khách hàng": k.ten,
-          "Số điện thoại": k.sdt || "—",
-          "Số đơn thuê": Number(k.so_don || 0),
-          "Tổng chi tiêu (đ)": Number(k.tong_chi || 0),
-          "Lần thuê cuối": k.lan_cuoi || "—",
-          "Phân loại": k.loai_khach || "—",
-        }));
-        break;
+        await exportXLSXMulti(fname, [
+          {
+            sheetName: "Tóm tắt",
+            rows: [
+              { "Chỉ số": "Tổng khách hàng", "Giá trị": Number(reportData.tong_khach ?? 0) },
+              { "Chỉ số": "Khách mới trong kỳ", "Giá trị": Number(reportData.khach_moi ?? 0) },
+              { "Chỉ số": "Khách quay lại", "Giá trị": Number(reportData.khach_quay_lai ?? 0) },
+              { "Chỉ số": "Tỷ lệ quay lại (%)", "Giá trị": Number(reportData.ty_le_quay_lai ?? 0) },
+            ],
+          },
+          {
+            sheetName: "Danh sách khách hàng",
+            rows: (reportData.list || []).map((k: any) => ({
+              "Tên khách hàng": k.ten || "—",
+              "Giới tính": GT_MAP[k.gioi_tinh] || "—",
+              "Quốc tịch": k.quoc_tich || "—",
+              "Số đơn thuê": Number(k.so_don || 0),
+              "Tổng chi tiêu (đ)": Number(k.tong_chi || 0),
+              "TB/đơn (đ)": Number(k.avg_don || 0),
+              "Lần thuê cuối": k.lan_cuoi || "—",
+              "Phân loại": k.loai_khach || "—",
+            })),
+          },
+          {
+            sheetName: "Theo giới tính",
+            rows: (reportData.by_gioi_tinh || []).map((x: any) => ({
+              "Giới tính": GT_MAP[x.gioi_tinh] || x.gioi_tinh || "Chưa rõ",
+              "Số khách": Number(x.value || 0),
+            })),
+          },
+          {
+            sheetName: "Theo phân khúc",
+            rows: (reportData.by_phan_khuc || []).map((x: any) => ({
+              "Phân khúc": x.phan_khuc || "—",
+              "Số khách": Number(x.value || 0),
+            })),
+          },
+          {
+            sheetName: "Theo quốc tịch",
+            rows: (reportData.by_quoc_tich || []).map((x: any) => ({
+              "Quốc tịch": x.quoc_tich || "Chưa rõ",
+              "Số khách": Number(x.value || 0),
+            })),
+          },
+          {
+            sheetName: "Doanh thu theo khách",
+            rows: (reportData.rev_by_khach || []).map((x: any) => ({
+              "Khách hàng": x.ten || "Ẩn danh",
+              "Doanh thu (đ)": Number(x.doanh_thu || 0),
+            })),
+          },
+          {
+            sheetName: "Số đơn theo khách",
+            rows: (reportData.don_by_khach || []).map((x: any) => ({
+              "Khách hàng": x.ten || "Ẩn danh",
+              "Số đơn": Number(x.so_don || 0),
+            })),
+          },
+        ]);
+        return;
       case "xe":
-        rows = (reportData.utilization || reportData.byHang || []).map((x: any) => ({
-          "Tên xe / Nhãn hiệu": x.ten_xe || x.name,
-          "Biển số": x.bien_so || "—",
-          "Loại xe": x.loai_xe || "—",
-          "Số ngày cho thuê": Number(x.so_ngay || x.value || 0),
-          "Tỷ lệ sử dụng (%)": Number(x.ty_le || 0),
-          "Doanh thu (đ)": Number(x.doanh_thu || 0),
-        }));
-        break;
+        await exportXLSXMulti(fname, [
+          {
+            sheetName: "Tóm tắt",
+            rows: (reportData.by_status || []).map((x: any) => ({
+              "Trạng thái": XE_STATUS_LBL[x.trang_thai] || x.trang_thai,
+              "Số xe": Number(x.value || 0),
+            })),
+          },
+          {
+            sheetName: "Theo hãng xe",
+            rows: (reportData.by_hang || []).map((x: any) => ({
+              "Hãng xe": x.hang_xe || "Khác",
+              "Số xe": Number(x.value || 0),
+            })),
+          },
+          {
+            sheetName: "Theo loại xe",
+            rows: (reportData.by_loai || []).map((x: any) => ({
+              "Loại xe": XE_LOAI_LBL[x.loai_xe] || x.loai_xe,
+              "Số xe": Number(x.value || 0),
+            })),
+          },
+          {
+            sheetName: "Tỷ lệ sử dụng",
+            rows: (reportData.utilization || []).map((x: any) => ({
+              "Tên xe": x.ten_xe || "—",
+              "Biển số": x.bien_so || "—",
+              "Số đơn thuê": Number(x.so_don || 0),
+              "Tỷ lệ sử dụng (%)": Number(x.ty_le || 0),
+              "Doanh thu (đ)": Number(x.doanh_thu || 0),
+            })),
+          },
+          {
+            sheetName: "Giá theo loại xe",
+            rows: (reportData.gia_by_loai || []).map((x: any) => ({
+              "Loại xe": XE_LOAI_LBL[x.loai_xe] || x.loai_xe || "Khác",
+              "Giá TB (đ/ngày)": Number(x.avg || 0),
+              "Giá thấp nhất (đ)": Number(x.min || 0),
+              "Giá cao nhất (đ)": Number(x.max || 0),
+            })),
+          },
+          {
+            sheetName: "Top xe thuê nhiều",
+            rows: (reportData.top_thue || []).map((x: any) => ({
+              "Tên xe": x.ten_xe || "—",
+              "Biển số": x.bien_so || "—",
+              "Số lượt thuê": Number(x.so_luot || 0),
+              "Doanh thu (đ)": Number(x.doanh_thu || 0),
+            })),
+          },
+          {
+            sheetName: "Xe ít thuê",
+            rows: (reportData.xe_it_thue || []).map((x: any) => ({
+              "Tên xe": x.ten_xe || "—",
+              "Biển số": x.bien_so || "—",
+              "Số đơn thuê": Number(x.so_don || 0),
+              "Trạng thái": XE_STATUS_LBL[x.trang_thai] || x.trang_thai || "—",
+            })),
+          },
+        ]);
+        return;
       case "baotri":
-        rows = (reportData.chiPhiPerXe || reportData.byLoaiXe || []).map((b: any) => ({
-          "Xe / Loại": b.ten_xe || b.name,
-          "Số lần bảo trì": Number(b.so_lan || b.value || 0),
-          "Chi phí (đ)": Number(b.chi_phi || 0),
-        }));
-        break;
+        await exportXLSXMulti(fname, [
+          {
+            sheetName: "Tóm tắt",
+            rows: [
+              { "Chỉ số": "Tổng yêu cầu bảo trì", "Giá trị": Number(reportData.tong ?? 0) },
+              { "Chỉ số": "Đang thực hiện", "Giá trị": Number(reportData.dang_thuc_hien ?? 0) },
+              { "Chỉ số": "Đã hoàn thành", "Giá trị": Number(reportData.hoan_thanh ?? 0) },
+              { "Chỉ số": "Quá hạn", "Giá trị": Number(reportData.qua_han ?? 0) },
+              { "Chỉ số": "Tổng chi phí (đ)", "Giá trị": Number(reportData.tong_chi_phi ?? 0) },
+            ],
+          },
+          {
+            sheetName: "Xu hướng bảo trì",
+            rows: (reportData.trend || []).map((r: any) => ({
+              "Kỳ": r.label,
+              "Số lượt bảo trì": Number(r.so_lan || 0),
+            })),
+          },
+          {
+            sheetName: "Trạng thái",
+            rows: (reportData.by_status || []).map((x: any) => ({
+              "Trạng thái": BAOTRI_STATUS_LBL[x.trang_thai] || x.trang_thai,
+              "Số lượt": Number(x.value || 0),
+            })),
+          },
+          {
+            sheetName: "Loại bảo trì",
+            rows: (reportData.by_loai || []).map((x: any) => ({
+              "Loại": BAOTRI_LOAI_LBL[x.loai] || x.loai,
+              "Số lượt": Number(x.value || 0),
+            })),
+          },
+          {
+            sheetName: "Chi phí theo xe",
+            rows: (reportData.chi_phi_per_xe || []).map((x: any) => ({
+              "Tên xe": x.ten_xe || "—",
+              "Biển số": x.bien_so || "—",
+              "Chi phí (đ)": Number(x.chi_phi || 0),
+            })),
+          },
+          {
+            sheetName: "Tần suất theo xe",
+            rows: (reportData.tan_suat_per_xe || []).map((x: any) => ({
+              "Tên xe": x.ten_xe || "—",
+              "Biển số": x.bien_so || "—",
+              "Số lần bảo trì": Number(x.so_lan || 0),
+            })),
+          },
+          {
+            sheetName: "Danh sách bảo trì",
+            rows: (reportData.list || []).map((b: any) => ({
+              "Mã BT": b.id_baotri || "—",
+              "Xe": b.ten_xe || "—",
+              "Biển số": b.bien_so || "—",
+              "Loại": BAOTRI_LOAI_LBL[b.loai_bao_tri] || b.loai_bao_tri || "—",
+              "Ngày bắt đầu": b.ngay_bat_dau || "—",
+              "Ngày kết thúc": b.ngay_ket_thuc || "—",
+              "Trạng thái": BAOTRI_STATUS_LBL[b.trang_thai] || b.trang_thai || "—",
+              "Chi phí (đ)": Number(b.chi_phi || 0),
+            })),
+          },
+        ]);
+        return;
       case "congviec":
-        rows = (reportData.trend || []).map((r: any) => ({
-          "Kỳ": r.label,
-          "Tổng công việc": Number(r.tong || 0),
-          "Hoàn thành": Number(r.hoan_thanh || 0),
-          "Đang làm": Number(r.dang_lam || 0),
-        }));
-        break;
+        await exportXLSXMulti(fname, [
+          {
+            sheetName: "Tóm tắt",
+            rows: [
+              { "Chỉ số": "Tổng công việc", "Giá trị": Number(reportData.tong ?? 0) },
+              { "Chỉ số": "Hoàn thành", "Giá trị": Number(reportData.hoan_thanh ?? 0) },
+              { "Chỉ số": "Đang làm", "Giá trị": Number(reportData.dang_lam ?? 0) },
+              { "Chỉ số": "Quá hạn", "Giá trị": Number(reportData.qua_han ?? 0) },
+              { "Chỉ số": "Tỷ lệ hoàn thành (%)", "Giá trị": Number(reportData.ty_le_hoan_thanh ?? 0) },
+            ],
+          },
+          {
+            sheetName: "Xu hướng công việc",
+            rows: (reportData.trend || []).map((r: any) => ({
+              "Kỳ": r.label,
+              "Số công việc": Number(r.so_viec || 0),
+            })),
+          },
+          {
+            sheetName: "Trạng thái công việc",
+            rows: (reportData.by_status || []).map((x: any) => ({
+              "Trạng thái": CONGVIEC_STATUS_LBL[x.trang_thai] || x.trang_thai,
+              "Số việc": Number(x.value || 0),
+            })),
+          },
+          {
+            sheetName: "Loại công việc",
+            rows: (reportData.by_loai || []).map((x: any) => ({
+              "Loại": CONGVIEC_LOAI_LBL[x.loai] || x.loai,
+              "Số việc": Number(x.value || 0),
+            })),
+          },
+        ]);
+        return;
       case "ticket":
-        rows = (reportData.trend || []).map((r: any) => ({
-          "Kỳ": r.label,
-          "Tổng ticket": Number(r.tong || 0),
-          "Đang mở": Number(r.dang_mo || 0),
-          "Đã đóng": Number(r.da_dong || 0),
-        }));
-        break;
+        await exportXLSXMulti(fname, [
+          {
+            sheetName: "Tóm tắt",
+            rows: [
+              { "Chỉ số": "Tổng ticket", "Giá trị": Number(reportData.tong ?? 0) },
+              { "Chỉ số": "Đang mở", "Giá trị": Number(reportData.dang_mo ?? 0) },
+              { "Chỉ số": "Đã đóng", "Giá trị": Number(reportData.da_dong ?? 0) },
+              { "Chỉ số": "Khẩn cấp", "Giá trị": Number(reportData.khan_cap ?? 0) },
+              { "Chỉ số": "Thời gian phản hồi TB (giờ)", "Giá trị": Number(reportData.avg_response_hours ?? 0) },
+            ],
+          },
+          {
+            sheetName: "Xu hướng ticket",
+            rows: (reportData.trend || []).map((r: any) => ({
+              "Kỳ": r.label,
+              "Tổng ticket": Number(r.ticket || 0),
+              "Đã đóng": Number(r.dong || 0),
+            })),
+          },
+          {
+            sheetName: "Trạng thái ticket",
+            rows: (reportData.by_status || []).map((x: any) => ({
+              "Trạng thái": TICKET_STATUS_LBL[x.trang_thai] || x.trang_thai,
+              "Số ticket": Number(x.value || 0),
+            })),
+          },
+          {
+            sheetName: "Độ ưu tiên",
+            rows: (reportData.by_priority || []).map((x: any) => ({
+              "Độ ưu tiên": PRIORITY_LBL[x.do_uu_tien] || x.do_uu_tien,
+              "Số ticket": Number(x.value || 0),
+            })),
+          },
+          {
+            sheetName: "Danh sách ticket",
+            rows: (reportData.recent || []).map((t: any) => ({
+              "Mã ticket": t.id_ticket || "—",
+              "Tiêu đề": t.tieu_de || "—",
+              "Khách hàng": t.ten_khach || "—",
+              "Độ ưu tiên": PRIORITY_LBL[t.do_uu_tien] || t.do_uu_tien || "—",
+              "Trạng thái": TICKET_STATUS_LBL[t.trang_thai] || t.trang_thai || "—",
+              "Ngày tạo": t.thoi_gian_tao || "—",
+            })),
+          },
+        ]);
+        return;
       case "khuyenmai":
-        rows = (reportData.list || reportData.by_ma || []).map((m: any) => ({
-          "Mã khuyến mãi": m.ma_km || m.name,
-          "Tên chương trình": m.ten_km || "—",
-          "Số lần sử dụng": Number(m.so_lan_su_dung || m.value || 0),
-          "Giá trị giảm (đ)": Number(m.gia_tri || 0),
-          "Trạng thái": m.trang_thai || "—",
-        }));
-        break;
+        await exportXLSXMulti(fname, [
+          {
+            sheetName: "Tóm tắt",
+            rows: [
+              { "Chỉ số": "Đang áp dụng", "Giá trị": Number(reportData.dang_ap_dung ?? 0) },
+              { "Chỉ số": "Sắp diễn ra", "Giá trị": Number(reportData.sap_dien_ra ?? 0) },
+              { "Chỉ số": "Hết hạn", "Giá trị": Number(reportData.het_han ?? 0) },
+              { "Chỉ số": "Tổng mã", "Giá trị": Number(reportData.tong ?? 0) },
+              { "Chỉ số": "Tỷ lệ sử dụng (%)", "Giá trị": Number(reportData.ty_le_su_dung ?? 0) },
+              { "Chỉ số": "Đơn có mã / Tổng đơn", "Giá trị": `${reportData.don_co_ma ?? 0}/${reportData.tong_don ?? 0}` },
+            ],
+          },
+          {
+            sheetName: "Mã được dùng nhiều nhất",
+            rows: (reportData.by_ma || []).map((x: any) => ({
+              "Tên mã": x.ten || "—",
+              "Số đơn áp dụng": Number(x.so_don || 0),
+            })),
+          },
+          {
+            sheetName: "Danh sách mã KM",
+            rows: (reportData.list || []).map((k: any) => ({
+              "Tên mã": k.ten_ma || "—",
+              "Mô tả": k.mo_ta || "—",
+              "Loại giảm": k.loai_giam === "phan_tram" ? "Phần trăm (%)" : "Số tiền (đ)",
+              "Giá trị": k.loai_giam === "phan_tram" ? `${k.gia_tri}%` : Number(k.gia_tri || 0),
+              "Từ ngày": k.ngay_ap_dung || "—",
+              "Đến ngày": k.ngay_ket_thuc || "—",
+            })),
+          },
+        ]);
+        return;
       case "danhgia":
-        rows = (reportData.trend || reportData.topXe || []).map((r: any) => ({
-          "Kỳ / Xe": r.label || r.ten_xe,
-          "Số đánh giá": Number(r.so_danh_gia || r.value || 0),
-          "Điểm TB": Number(r.diem_tb || 0),
-        }));
-        break;
+        await exportXLSXMulti(fname, [
+          {
+            sheetName: "Tóm tắt",
+            rows: [
+              { "Chỉ số": "Đánh giá TB (sao)", "Giá trị": Number(reportData.avg_sao ?? 0) },
+              { "Chỉ số": "Tổng đánh giá", "Giá trị": Number(reportData.tong ?? 0) },
+              { "Chỉ số": "Đã phản hồi", "Giá trị": Number(reportData.co_phan_hoi ?? 0) },
+            ],
+          },
+          {
+            sheetName: "Phân bố số sao",
+            rows: (reportData.by_star || []).map((x: any) => ({
+              "Số sao": `${x.so_sao} ★`,
+              "Số đánh giá": Number(x.value || 0),
+            })),
+          },
+          {
+            sheetName: "Xu hướng đánh giá",
+            rows: (reportData.trend || []).map((r: any) => ({
+              "Kỳ": r.label,
+              "Số đánh giá": Number(r.danh_gia || 0),
+            })),
+          },
+          {
+            sheetName: "TB đánh giá theo xe",
+            rows: (reportData.avg_by_xe || []).map((x: any) => ({
+              "Tên xe": x.ten_xe || "—",
+              "Đánh giá TB (sao)": Number(x.avg_sao || 0),
+            })),
+          },
+          {
+            sheetName: "Đánh giá gần đây",
+            rows: (reportData.recent || []).map((r: any) => ({
+              "Khách hàng": r.ten_khach || "—",
+              "Số sao": Number(r.so_sao || 0),
+              "Nội dung": r.noi_dung || "—",
+              "Ngày đánh giá": r.thoi_gian_tao || "—",
+            })),
+          },
+        ]);
+        return;
       default:
-        rows = [];
+        alert("Không có dữ liệu để xuất cho tab này"); return;
     }
-
-    if (!rows.length) { alert("Không có dữ liệu để xuất cho tab này"); return; }
-    exportXLSX(fname, rows, sheetName);
   };
 
   const tabContent = () => {
