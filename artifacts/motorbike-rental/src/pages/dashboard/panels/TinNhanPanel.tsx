@@ -19,8 +19,8 @@ const QUICK_REPLIES = [
 ];
 
 function KhachInfoPanel({
-  id_khach, ten, onViewOrders,
-}: { id_khach: number; ten: string; onViewOrders: () => void }) {
+  id_khach, ten, onViewOrders, onViewKhach,
+}: { id_khach: number; ten: string; onViewOrders: () => void; onViewKhach: () => void }) {
   const [info, setInfo] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -77,15 +77,25 @@ function KhachInfoPanel({
             </div>
           </div>
 
-          {/* Nút xem đơn thuê */}
-          <button
-            onClick={onViewOrders}
-            className="w-full flex items-center justify-center gap-2 text-xs font-medium px-3 py-2 rounded-lg border border-primary/30 text-primary hover:bg-primary/5 transition-colors"
-          >
-            <ClipboardList className="w-3.5 h-3.5" />
-            Xem đơn thuê
-            <ExternalLink className="w-3 h-3 opacity-60" />
-          </button>
+          {/* Nút điều hướng */}
+          <div className="space-y-2">
+            <button
+              onClick={onViewKhach}
+              className="w-full flex items-center justify-center gap-2 text-xs font-medium px-3 py-2 rounded-lg border border-blue-300 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
+            >
+              <User className="w-3.5 h-3.5" />
+              Xem khách hàng
+              <ExternalLink className="w-3 h-3 opacity-60" />
+            </button>
+            <button
+              onClick={onViewOrders}
+              className="w-full flex items-center justify-center gap-2 text-xs font-medium px-3 py-2 rounded-lg border border-primary/30 text-primary hover:bg-primary/5 transition-colors"
+            >
+              <ClipboardList className="w-3.5 h-3.5" />
+              Xem đơn thuê
+              <ExternalLink className="w-3 h-3 opacity-60" />
+            </button>
+          </div>
 
           {/* Liên hệ */}
           <div className="space-y-2.5">
@@ -408,6 +418,7 @@ export function TinNhanPanel() {
         <KhachInfoPanel
           id_khach={selectedKhach.id}
           ten={selectedKhach.ten}
+          onViewKhach={() => setLocation(`/admin/khach-hang?q=${encodeURIComponent(selectedKhach.ten)}`)}
           onViewOrders={() => setLocation(`/admin/don-thue?q=${encodeURIComponent(selectedKhach.ten)}`)}
         />
       )}

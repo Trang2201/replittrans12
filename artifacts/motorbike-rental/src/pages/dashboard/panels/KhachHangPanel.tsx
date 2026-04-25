@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, Fragment } from "react";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import {
   BarChart, Bar, AreaChart, Area, PieChart, Pie, Cell,
   LineChart, Line, ComposedChart, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
@@ -478,14 +478,16 @@ function fmtMaDon(id: number) { return "DH" + String(id).padStart(5, "0"); }
 
 export function KhachHangPanel() {
   const [, navigate] = useLocation();
+  const searchStr = useSearch();
+  const initQ = new URLSearchParams(searchStr).get("q") || "";
   const [tab, setTab] = useState<"customers" | "segments">("customers");
 
   // ── Customer list ──────────────────────────────────────────────────
   const [customers, setCustomers] = useState<any[]>([]);
   const [stats, setStats] = useState({ tong_khach: 0, khach_moi_thang: 0, tong_doanh_thu: 0 });
   const [listLoading, setListLoading] = useState(true);
-  const [searchInput, setSearchInput] = useState("");
-  const [search, setSearch] = useState("");
+  const [searchInput, setSearchInput] = useState(initQ);
+  const [search, setSearch] = useState(initQ);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
