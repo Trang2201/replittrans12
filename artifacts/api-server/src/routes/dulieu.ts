@@ -107,8 +107,16 @@ router.post("/", requireStaff, async (req, res) => {
           for (const cfg of kmConfigs) {
             const lastMaintKm = Number(xe.km_bao_tri_gan_nhat ?? 0);
             const kmSinceLast = kmCurrent - lastMaintKm;
-            // Trigger when distance since last maintenance reaches threshold
             if (kmSinceLast >= cfg.gia_tri) {
+              const existing = await db.select({ id_baotri: BaoTri.id_baotri })
+                .from(BaoTri)
+                .where(and(
+                  eq(BaoTri.id_xe, parseInt(id_xe)),
+                  eq(BaoTri.loai_bao_tri, "dinh_ky"),
+                  eq(BaoTri.trang_thai, "chua_bat_dau"),
+                ))
+                .limit(1);
+              if (existing.length > 0) continue;
               await db.insert(BaoTri).values({
                 id_xe: parseInt(id_xe),
                 id_cauhinh: cfg.id_cauhinh,
