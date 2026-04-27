@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Loader2, ArrowRight, MapPin, Clock, Package, ShieldCheck, ArrowLeft,
-  CheckCircle2, Tag, X, User, Upload,
+  CheckCircle2, Tag, X, User, Upload, Timer, AlertTriangle,
 } from "lucide-react";
 import { differenceInHours, differenceInMinutes } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
@@ -129,6 +129,78 @@ export default function Booking() {
   const [driverBangLai, setDriverBangLai] = useState<File | null>(null);
   const [driverError, setDriverError] = useState("");
 
+  // ─── Soft Reservation (Hold) ───────────────────────────────────────────
+  const holdSessionToken = useRef<string>(crypto.randomUUID());
+  const holdIdRef = useRef<number | null>(null);
+  const [holdExpiresAt, setHoldExpiresAt] = useState<Date | null>(null);
+  const [holdCountdown, setHoldCountdown] = useState(0);
+  const [holdExpired, setHoldExpired] = useState(false);
+
+  // Create / re-create hold when bike or dates change (debounced 600ms)
+  useEffect(() => {
+    if (!bike) return;
+    if (startDT >= endDT) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const prevId = holdIdRef.current;
+      if (prevId !== null) {
+        holdIdRef.current = null;
+        fetch(`${API}/xe/hold/${prevId}`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_token: holdSessionToken.current }),
+        }).catch(() => {});
+      }
+      try {
+        const tok = localStorage.getItem("token") || sessionStorage.getItem("token") || "";
+        const res = await fetch(`${API}/xe/hold`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...(tok ? { Authorization: `Bearer ${tok}` } : {}) },
+          body: JSON.stringify({
+            id_xe: bike.id_xe,
+            ngay_thue: startDT.toISOString(),
+            ngay_tra: endDT.toISOString(),
+            session_token: holdSessionToken.current,
+          }),
+        });
+        if (!res.ok || cancelled) return;
+        const data = await res.json();
+        holdIdRef.current = data.id_hold;
+        setHoldExpiresAt(new Date(data.expires_at));
+        setHoldExpired(false);
+      } catch { }
+    }, 600);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [bike?.id_xe, startDT, endDT]);
+
+  // Release hold on unmount
+  useEffect(() => {
+    return () => {
+      const hId = holdIdRef.current;
+      if (hId !== null) {
+        fetch(`${API}/xe/hold/${hId}`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_token: holdSessionToken.current }),
+        }).catch(() => {});
+      }
+    };
+  }, []);
+
+  // Countdown timer
+  useEffect(() => {
+    if (!holdExpiresAt) return;
+    const update = () => {
+      const secs = Math.max(0, Math.round((holdExpiresAt.getTime() - Date.now()) / 1000));
+      setHoldCountdown(secs);
+      if (secs === 0) setHoldExpired(true);
+    };
+    update();
+    const interval = setInterval(update, 1000);
+    return () => clearInterval(interval);
+  }, [holdExpiresAt]);
+  // ──────────────────────────────────────────────────────────────────────
+
   useEffect(() => {
     if (!isAuthenticated) {
       toast({ title: "Yêu cầu đăng nhập", description: "Vui lòng đăng nhập để đặt xe." });
@@ -232,9 +304,9 @@ export default function Booking() {
 
     setSubmitting(true);
     try {
-      const availRes = await fetch(
-        `${API}/xe/${id}/availability?ngay_thue=${encodeURIComponent(startDT.toISOString())}&ngay_tra=${encodeURIComponent(endDT.toISOString())}`
-      );
+      const holdId = holdIdRef.current;
+      const availUrl = `${API}/xe/${id}/availability?ngay_thue=${encodeURIComponent(startDT.toISOString())}&ngay_tra=${encodeURIComponent(endDT.toISOString())}${holdId ? `&exclude_hold_id=${holdId}` : ""}`;
+      const availRes = await fetch(availUrl);
       const availData = await availRes.json();
       if (!availData.available) {
         toast({ variant: "destructive", title: t("booking", "bikeBooked"), description: t("booking", "bikeBookedDesc") });
@@ -249,12 +321,15 @@ export default function Booking() {
     try {
       const tok = getToken();
       const authHeader = tok ? { Authorization: `Bearer ${tok}` } : {};
+      const holdId = holdIdRef.current;
       const res = await fetch(`${API}/donthue`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...authHeader } as HeadersInit,
         body: JSON.stringify({
           ngay_thue: startDT.toISOString(),
           ngay_tra_du_kien: endDT.toISOString(),
+          hold_id: holdId,
+          session_token: holdSessionToken.current,
           chi_tiet: [{
             id_xe: bike.id_xe,
             gia_thue: totalCost,
@@ -309,6 +384,72 @@ export default function Booking() {
           </Link>
 
           <h1 className="text-3xl font-bold mb-8">Thanh toán</h1>
+
+          {/* Hold Countdown Banner */}
+          {holdExpiresAt && !holdExpired && holdCountdown > 0 && (
+            <div className={cn(
+              "mb-6 flex items-center gap-3 px-4 py-3 rounded-xl border text-sm font-medium transition-colors",
+              holdCountdown <= 120
+                ? "bg-destructive/10 border-destructive/30 text-destructive"
+                : "bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300"
+            )}>
+              <Timer className="w-5 h-5 flex-shrink-0 animate-pulse" />
+              <span>
+                Xe đang được giữ chỗ cho bạn trong{" "}
+                <span className="font-bold tabular-nums">
+                  {String(Math.floor(holdCountdown / 60)).padStart(2, "0")}:{String(holdCountdown % 60).padStart(2, "0")}
+                </span>
+                {holdCountdown <= 120 && " — Vui lòng hoàn tất đặt xe trước khi hết thời gian!"}
+              </span>
+            </div>
+          )}
+
+          {/* Hold Expired Modal */}
+          {holdExpired && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+              <div className="bg-card border border-border rounded-2xl shadow-2xl max-w-md w-full mx-4 p-8 text-center">
+                <div className="flex justify-center mb-4">
+                  <div className="p-4 bg-destructive/10 rounded-full">
+                    <AlertTriangle className="w-10 h-10 text-destructive" />
+                  </div>
+                </div>
+                <h2 className="text-xl font-bold mb-2">Hết thời gian giữ chỗ</h2>
+                <p className="text-muted-foreground mb-6">
+                  Thời gian giữ chỗ 30 phút đã hết. Xe có thể đã được người khác đặt. Vui lòng kiểm tra lại và đặt xe ngay.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  <Button variant="outline" onClick={() => window.history.back()} className="rounded-xl">
+                    Quay lại chọn xe
+                  </Button>
+                  <Button onClick={() => {
+                    setHoldExpired(false);
+                    setHoldExpiresAt(null);
+                    holdIdRef.current = null;
+                    if (bike) {
+                      const tok = localStorage.getItem("token") || sessionStorage.getItem("token") || "";
+                      fetch(`${API}/xe/hold`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", ...(tok ? { Authorization: `Bearer ${tok}` } : {}) },
+                        body: JSON.stringify({
+                          id_xe: bike.id_xe,
+                          ngay_thue: startDT.toISOString(),
+                          ngay_tra: endDT.toISOString(),
+                          session_token: holdSessionToken.current,
+                        }),
+                      }).then(r => r.ok ? r.json() : null).then(data => {
+                        if (data?.id_hold) {
+                          holdIdRef.current = data.id_hold;
+                          setHoldExpiresAt(new Date(data.expires_at));
+                        }
+                      }).catch(() => {});
+                    }
+                  }} className="rounded-xl bg-primary text-primary-foreground">
+                    Gia hạn giữ chỗ
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-5">

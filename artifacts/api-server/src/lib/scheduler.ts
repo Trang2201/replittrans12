@@ -1,5 +1,5 @@
 import { db } from "@workspace/db";
-import { DonThue, ChiTietDonThue, Xe, LichSuDonThue, BaoTri, CauHinhBaoTri } from "@workspace/db";
+import { DonThue, ChiTietDonThue, Xe, LichSuDonThue, BaoTri, CauHinhBaoTri, XeHold } from "@workspace/db";
 import { eq, and, lt, isNotNull, isNull } from "drizzle-orm";
 import { logger } from "./logger.js";
 import { taoThongBao } from "./thongbao.js";
@@ -124,12 +124,28 @@ async function checkThoiGianBaoTri(): Promise<void> {
   }
 }
 
+async function cleanExpiredHolds(): Promise<void> {
+  try {
+    const now = new Date();
+    const result = await db.delete(XeHold).where(lt(XeHold.expires_at, now));
+    const count = (result as any).rowCount ?? (result as any).count ?? 0;
+    if (count > 0) {
+      logger.info({ count }, "Cleaned up expired XeHold records");
+    }
+  } catch (err) {
+    logger.error({ err }, "Clean expired holds error");
+  }
+}
+
 const INTERVAL_MS = 2 * 60 * 1000;
 
 export function startScheduler(): void {
   logger.info("Contract deadline scheduler started (every 2 minutes)");
   setInterval(huyDonHetHan, INTERVAL_MS);
   huyDonHetHan();
+
+  setInterval(cleanExpiredHolds, INTERVAL_MS);
+  cleanExpiredHolds();
 
   // Time-based maintenance check runs every hour
   const HOUR_MS = 60 * 60 * 1000;

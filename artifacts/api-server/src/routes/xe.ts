@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
-import { Xe, HinhAnh, PhuKien, ChiTietDonThue, DanhGia, DonThue, HopDong, BaoTri, KhachHang, KhuyenMai, KhuyenMaiXe } from "@workspace/db";
-import { eq, and, gte, lte, ilike, or, sql, lt, gt, notInArray, inArray, isNull } from "drizzle-orm";
+import { Xe, HinhAnh, PhuKien, ChiTietDonThue, DanhGia, DonThue, HopDong, BaoTri, KhachHang, KhuyenMai, KhuyenMaiXe, XeHold } from "@workspace/db";
+import { eq, and, gte, lte, ilike, or, sql, lt, gt, notInArray, inArray, isNull, ne } from "drizzle-orm";
 import { requireStaff } from "../middlewares/auth.js";
 
 async function getActiveFlashSales() {
@@ -175,7 +175,7 @@ router.get("/all", requireStaff, async (req, res) => {
 });
 
 router.get("/booked", async (req, res) => {
-  const { ngay_thue, ngay_tra } = req.query as Record<string, string>;
+  const { ngay_thue, ngay_tra, exclude_hold_id } = req.query as Record<string, string>;
   if (!ngay_thue || !ngay_tra) {
     res.status(400).json({ error: "Bad Request", message: "Thiếu ngày thuê hoặc ngày trả" }); return;
   }
@@ -185,6 +185,7 @@ router.get("/booked", async (req, res) => {
     res.status(400).json({ error: "Bad Request", message: "Ngày không hợp lệ" }); return;
   }
   try {
+    const now = new Date();
     const cancelledStatuses: string[] = ["huy", "hoan_tat"];
     const conflicts = await db
       .select({ id_xe: ChiTietDonThue.id_xe })
@@ -197,7 +198,12 @@ router.get("/booked", async (req, res) => {
           gt(ChiTietDonThue.ngay_tra, startDT),
         )
       );
-    const booked_ids = [...new Set(conflicts.map(c => c.id_xe))];
+    const excludeId = exclude_hold_id ? parseInt(exclude_hold_id) : null;
+    const holdConflictWhere = excludeId && !isNaN(excludeId)
+      ? and(gt(XeHold.expires_at, now), lt(XeHold.ngay_thue, endDT), gt(XeHold.ngay_tra, startDT), ne(XeHold.id_hold, excludeId))
+      : and(gt(XeHold.expires_at, now), lt(XeHold.ngay_thue, endDT), gt(XeHold.ngay_tra, startDT));
+    const holdConflicts = await db.select({ id_xe: XeHold.id_xe }).from(XeHold).where(holdConflictWhere);
+    const booked_ids = [...new Set([...conflicts.map(c => c.id_xe), ...holdConflicts.map(h => h.id_xe)])];
     res.json({ booked_ids });
   } catch (err) {
     req.log.error({ err }, "Check booked xe error");
@@ -235,7 +241,7 @@ router.get("/booked-ranges", async (req, res) => {
 
 router.get("/:id/availability", async (req, res) => {
   const id = parseInt(req.params.id);
-  const { ngay_thue, ngay_tra } = req.query as Record<string, string>;
+  const { ngay_thue, ngay_tra, exclude_hold_id } = req.query as Record<string, string>;
   if (!ngay_thue || !ngay_tra) {
     res.status(400).json({ error: "Bad Request", message: "Thiếu ngày thuê hoặc ngày trả" }); return;
   }
@@ -245,6 +251,7 @@ router.get("/:id/availability", async (req, res) => {
     res.status(400).json({ error: "Bad Request", message: "Ngày không hợp lệ" }); return;
   }
   try {
+    const now = new Date();
     const cancelledStatuses: string[] = ["huy", "hoan_tat"];
     const orderConflicts = await db
       .select({ id_ctdonthue: ChiTietDonThue.id_ctdonthue })
@@ -267,10 +274,105 @@ router.get("/:id/availability", async (req, res) => {
         gt(sql`${BaoTri.ngay_ket_thuc}::timestamp`, startDT),
       ));
 
-    const conflicts = orderConflicts.length + maintenanceConflicts.length;
+    const excludeId = exclude_hold_id ? parseInt(exclude_hold_id) : null;
+    const holdWhere = excludeId && !isNaN(excludeId)
+      ? and(eq(XeHold.id_xe, id), gt(XeHold.expires_at, now), lt(XeHold.ngay_thue, endDT), gt(XeHold.ngay_tra, startDT), ne(XeHold.id_hold, excludeId))
+      : and(eq(XeHold.id_xe, id), gt(XeHold.expires_at, now), lt(XeHold.ngay_thue, endDT), gt(XeHold.ngay_tra, startDT));
+    const holdConflicts = await db.select({ id_hold: XeHold.id_hold }).from(XeHold).where(holdWhere);
+
+    const conflicts = orderConflicts.length + maintenanceConflicts.length + holdConflicts.length;
     res.json({ available: conflicts === 0, conflicts });
   } catch (err) {
     req.log.error({ err }, "Check xe availability error");
+    res.status(500).json({ error: "Internal Error" });
+  }
+});
+
+const HOLD_MINUTES = 30;
+
+router.post("/hold", async (req, res) => {
+  const { id_xe, ngay_thue, ngay_tra, session_token, id_khach } = req.body;
+  if (!id_xe || !ngay_thue || !ngay_tra || !session_token) {
+    res.status(400).json({ error: "Bad Request", message: "Thiếu thông tin giữ chỗ" }); return;
+  }
+  const startDT = new Date(ngay_thue);
+  const endDT = new Date(ngay_tra);
+  if (isNaN(startDT.getTime()) || isNaN(endDT.getTime()) || startDT >= endDT) {
+    res.status(400).json({ error: "Bad Request", message: "Ngày thuê/trả không hợp lệ" }); return;
+  }
+  const idXe = parseInt(id_xe);
+  if (isNaN(idXe)) { res.status(400).json({ error: "Bad Request", message: "id_xe không hợp lệ" }); return; }
+
+  try {
+    const now = new Date();
+    const cancelledStatuses = ["huy", "hoan_tat"];
+
+    const orderConflicts = await db
+      .select({ id_ctdonthue: ChiTietDonThue.id_ctdonthue })
+      .from(ChiTietDonThue)
+      .innerJoin(DonThue, eq(ChiTietDonThue.id_don, DonThue.id_don))
+      .where(and(
+        eq(ChiTietDonThue.id_xe, idXe),
+        notInArray(DonThue.trang_thai, cancelledStatuses),
+        lt(ChiTietDonThue.ngay_thue, endDT),
+        gt(ChiTietDonThue.ngay_tra, startDT),
+      ));
+    if (orderConflicts.length > 0) {
+      res.status(409).json({ error: "Conflict", message: "Xe đã được đặt trong khoảng thời gian này" }); return;
+    }
+
+    const holdConflicts = await db.select({ id_hold: XeHold.id_hold }).from(XeHold)
+      .where(and(
+        eq(XeHold.id_xe, idXe),
+        gt(XeHold.expires_at, now),
+        lt(XeHold.ngay_thue, endDT),
+        gt(XeHold.ngay_tra, startDT),
+      ));
+    if (holdConflicts.length > 0) {
+      res.status(409).json({ error: "HoldConflict", message: "Xe đang được người khác giữ chỗ trong khoảng thời gian này. Vui lòng thử lại sau ít phút hoặc chọn ngày khác." }); return;
+    }
+
+    const maintenanceConflicts = await db.select({ id_baotri: BaoTri.id_baotri }).from(BaoTri)
+      .where(and(
+        eq(BaoTri.id_xe, idXe),
+        notInArray(BaoTri.trang_thai, ["huy", "hoan_thanh"]),
+        lt(sql`${BaoTri.ngay_bat_dau}::timestamp`, endDT),
+        gt(sql`${BaoTri.ngay_ket_thuc}::timestamp`, startDT),
+      ));
+    if (maintenanceConflicts.length > 0) {
+      res.status(409).json({ error: "Conflict", message: "Xe đang trong lịch bảo trì trong khoảng thời gian này" }); return;
+    }
+
+    const expiresAt = new Date(now.getTime() + HOLD_MINUTES * 60 * 1000);
+    const [hold] = await db.insert(XeHold).values({
+      id_xe: idXe,
+      ngay_thue: startDT,
+      ngay_tra: endDT,
+      session_token: String(session_token).slice(0, 100),
+      expires_at: expiresAt,
+      id_khach: id_khach ? parseInt(id_khach) || null : null,
+    }).returning();
+
+    res.json({ id_hold: hold.id_hold, expires_at: hold.expires_at, hold_minutes: HOLD_MINUTES });
+  } catch (err) {
+    req.log.error({ err }, "Create hold error");
+    res.status(500).json({ error: "Internal Error" });
+  }
+});
+
+router.delete("/hold/:hold_id", async (req, res) => {
+  const holdId = parseInt(req.params.hold_id);
+  const { session_token } = req.body;
+  if (isNaN(holdId)) { res.status(400).json({ error: "Bad Request" }); return; }
+  try {
+    await db.delete(XeHold).where(
+      session_token
+        ? and(eq(XeHold.id_hold, holdId), eq(XeHold.session_token, String(session_token)))
+        : eq(XeHold.id_hold, holdId)
+    );
+    res.json({ success: true });
+  } catch (err) {
+    req.log.error({ err }, "Delete hold error");
     res.status(500).json({ error: "Internal Error" });
   }
 });

@@ -2,7 +2,7 @@ import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
 import {
   DonThue, ChiTietDonThue, HopDong, HoaDon, KhachHang, Xe, NguoiLai, GiayTo,
-  GioHang, ChiTietGioHang, LichSuDonThue, PhuKien, BaoTri, PhuLuc
+  GioHang, ChiTietGioHang, LichSuDonThue, PhuKien, BaoTri, PhuLuc, XeHold
 } from "@workspace/db";
 import { eq, and, desc, sql, or, ilike, gte, lte, inArray, lt, gt, notInArray, ne } from "drizzle-orm";
 import { requireAuth, requireStaff } from "../middlewares/auth.js";
@@ -276,7 +276,7 @@ router.post("/", requireAuth, async (req, res) => {
   const user = req.user!;
   if (!user.id_khach) { res.status(403).json({ error: "Forbidden", message: "Chỉ khách hàng mới có thể đặt xe" }); return; }
 
-  const { ngay_thue, ngay_tra_du_kien, ghi_chu, chi_tiet } = req.body;
+  const { ngay_thue, ngay_tra_du_kien, ghi_chu, chi_tiet, hold_id, session_token: holdSessionToken } = req.body;
   if (!ngay_thue || !ngay_tra_du_kien || !chi_tiet || !Array.isArray(chi_tiet) || chi_tiet.length === 0) {
     res.status(400).json({ error: "Bad Request", message: "Thiếu thông tin đặt xe" });
     return;
@@ -341,6 +341,17 @@ router.post("/", requireAuth, async (req, res) => {
         res.status(409).json({ error: "Conflict", message: "Xe đang trong thời gian bảo trì. Vui lòng chọn thời gian khác." });
         return;
       }
+
+      const now = new Date();
+      const excludeHoldId = hold_id ? parseInt(hold_id) : null;
+      const holdWhere = excludeHoldId && !isNaN(excludeHoldId)
+        ? and(eq(XeHold.id_xe, idXe), gt(XeHold.expires_at, now), lt(XeHold.ngay_thue, ctEnd), gt(XeHold.ngay_tra, ctStart), ne(XeHold.id_hold, excludeHoldId))
+        : and(eq(XeHold.id_xe, idXe), gt(XeHold.expires_at, now), lt(XeHold.ngay_thue, ctEnd), gt(XeHold.ngay_tra, ctStart));
+      const holdConflicts = await db.select({ id: XeHold.id_hold }).from(XeHold).where(holdWhere);
+      if (holdConflicts.length > 0) {
+        res.status(409).json({ error: "HoldConflict", message: "Xe đang được người khác giữ chỗ. Vui lòng thử lại sau ít phút." });
+        return;
+      }
     }
 
     const tong_tien = chi_tiet.reduce((sum: number, ct: { gia_thue: number }) => sum + Number(ct.gia_thue), 0);
@@ -385,6 +396,17 @@ router.post("/", requireAuth, async (req, res) => {
     await logHistory(donthue.id_don, "tao_don", `Khách hàng ${ten} đặt xe thành công`, ten);
     await taoThongBao({ id_khach: user.id_khach, tieu_de: "Đặt xe thành công", noi_dung: `Đơn thuê #${donthue.id_don} đã được tạo. Vui lòng chờ nhân viên xác nhận.`, loai: "don_thue", id_lien_ket: donthue.id_don });
     await taoThongBaoAdmin({ loai: "don_moi", tieu_de: "Đơn thuê mới", noi_dung: `Khách hàng ${user.ten_tai_khoan} vừa đặt đơn #${donthue.id_don}. Cần xác nhận và tạo hợp đồng.`, id_don: donthue.id_don, id_khach: user.id_khach });
+
+    if (hold_id) {
+      const hId = parseInt(hold_id);
+      if (!isNaN(hId)) {
+        await db.delete(XeHold).where(
+          holdSessionToken
+            ? and(eq(XeHold.id_hold, hId), eq(XeHold.session_token, String(holdSessionToken)))
+            : eq(XeHold.id_hold, hId)
+        ).catch(() => {});
+      }
+    }
 
     res.status(201).json({ ...donthue, tong_gia_thue: Number(donthue.tong_gia_thue), tong_tien_thue: Number(donthue.tong_tien_thue), tien_coc: Number(donthue.tien_coc) });
   } catch (err) {

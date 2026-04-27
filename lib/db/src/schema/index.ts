@@ -30,3 +30,4 @@ export * from "./lichsuphankhuc";
 export * from "./phankhuchientai";
 export * from "./conversations";
 export * from "./messages";
+export * from "./xehold";
