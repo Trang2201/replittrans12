@@ -155,13 +155,12 @@ def map_clusters(rfm_df: pd.DataFrame, labels: np.ndarray, segment_ids: dict) ->
     cluster_to_segment[loyal_cluster] = _SEG_LOYAL
     available.discard(loyal_cluster)
 
-    risk_df = means.loc[list(available)].sort_values("recency", ascending=False)
-    risk_cluster = int(risk_df.index[0])
-    cluster_to_segment[risk_cluster] = _SEG_RISK
-    available.discard(risk_cluster)
-
-    low_cluster = int(list(available)[0])
+    remaining_two = list(available)
+    remaining_means = means.loc[remaining_two].sort_values("monetary", ascending=True)
+    low_cluster = int(remaining_means.index[0])
+    risk_cluster = int(remaining_means.index[1])
     cluster_to_segment[low_cluster] = _SEG_LOW
+    cluster_to_segment[risk_cluster] = _SEG_RISK
 
     cluster_to_phankhuc = {c: segment_ids[name] for c, name in cluster_to_segment.items()}
     rfm_df["id_phankhuc"] = rfm_df["cluster"].map(cluster_to_phankhuc)
