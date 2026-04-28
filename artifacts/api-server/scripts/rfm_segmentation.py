@@ -143,6 +143,7 @@ def map_clusters(rfm_df: pd.DataFrame, labels: np.ndarray, segment_ids: dict) ->
     available = set(means.index.tolist())
     cluster_to_segment = {}
 
+    # 1. VIP: monetary cao nhất + recency thấp nhất (thuê gần đây + chi đậm)
     vip_df = means.loc[list(available)].sort_values(
         ["monetary", "recency"], ascending=[False, True]
     )
@@ -150,17 +151,22 @@ def map_clusters(rfm_df: pd.DataFrame, labels: np.ndarray, segment_ids: dict) ->
     cluster_to_segment[vip_cluster] = _SEG_VIP
     available.discard(vip_cluster)
 
+    # 2. At Risk: recency cao nhất trong 3 cụm còn lại (lâu nhất chưa quay lại)
+    #    Phải gán trước Loyal để tránh nhầm cụm F cao + R cao thành Loyal
+    risk_df = means.loc[list(available)].sort_values("recency", ascending=False)
+    risk_cluster = int(risk_df.index[0])
+    cluster_to_segment[risk_cluster] = _SEG_RISK
+    available.discard(risk_cluster)
+
+    # 3. Loyal: frequency cao nhất trong 2 cụm còn lại (thuê đều đặn + còn gần đây)
     loyal_df = means.loc[list(available)].sort_values("frequency", ascending=False)
     loyal_cluster = int(loyal_df.index[0])
     cluster_to_segment[loyal_cluster] = _SEG_LOYAL
     available.discard(loyal_cluster)
 
-    remaining_two = list(available)
-    remaining_means = means.loc[remaining_two].sort_values("monetary", ascending=True)
-    low_cluster = int(remaining_means.index[0])
-    risk_cluster = int(remaining_means.index[1])
+    # 4. Low Value: cụm còn lại (F thấp nhất + M thấp nhất theo loại trừ)
+    low_cluster = int(list(available)[0])
     cluster_to_segment[low_cluster] = _SEG_LOW
-    cluster_to_segment[risk_cluster] = _SEG_RISK
 
     cluster_to_phankhuc = {c: segment_ids[name] for c, name in cluster_to_segment.items()}
     rfm_df["id_phankhuc"] = rfm_df["cluster"].map(cluster_to_phankhuc)
