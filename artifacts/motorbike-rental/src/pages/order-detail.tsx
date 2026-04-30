@@ -1251,9 +1251,9 @@ function CustomerOrderView({ o, onCancel, onRefresh }: { o: any; onCancel: () =>
         const imgSrc = xe?.hinh_anh?.[0]
           || "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=600&q=75&fm=webp&auto=format";
         return (
-          <div key={chiTiet.id_chitiet || idx} className="grid grid-cols-[5fr,7fr] gap-3">
+          <div key={chiTiet.id_chitiet || idx} className="flex gap-3">
             {/* Left: bike card */}
-            <div className="rounded-2xl border border-border bg-card p-4 flex flex-col items-center gap-3">
+            <div className="rounded-2xl border border-border bg-card p-4 flex flex-col items-center gap-3 flex-shrink-0" style={{ width: "42%" }}>
               {(o.chi_tiet || []).length > 1 && (
                 <p className="text-[10px] text-muted-foreground font-medium self-start">Xe #{idx + 1}</p>
               )}
@@ -1271,7 +1271,7 @@ function CustomerOrderView({ o, onCancel, onRefresh }: { o: any; onCancel: () =>
             </div>
 
             {/* Right: dates + locations stacked */}
-            <div className="flex flex-col gap-3">
+            <div className="flex-1 min-w-0 flex flex-col gap-3">
               <div className="rounded-2xl border border-border bg-card px-4 py-3.5 space-y-2.5">
                 <div className="flex justify-between items-center gap-2">
                   <span className="text-sm text-muted-foreground flex-shrink-0">Ngày nhận:</span>
