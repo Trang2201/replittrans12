@@ -1310,16 +1310,17 @@ function CustomerOrderView({ o, onCancel, onRefresh }: { o: any; onCancel: () =>
         );
       })}
 
-      {/* Pricing — flat rows, no card wrapper */}
-      <div className="px-1 space-y-3">
+      {/* Pricing — all inside one card */}
+      <div className="rounded-2xl border border-border bg-card px-4 py-3 space-y-3">
         <div className="flex justify-between items-center text-sm">
           <span className="text-muted-foreground">Giá thuê</span>
           <span className="font-bold text-foreground">{fmtMoney(Number(o.tong_gia_thue || 0))}</span>
         </div>
-        <div className="flex justify-between items-center text-sm pb-3 border-b border-border">
+        <div className="flex justify-between items-center text-sm">
           <span className="text-muted-foreground">Tiền cọc</span>
           <span className="font-bold text-foreground">{fmtMoney(Number(o.tien_coc || 0))}</span>
         </div>
+        <div className="border-t border-border" />
         <div className="flex justify-between items-center">
           <span className="text-sm text-foreground">Tổng tiền thuê</span>
           <span className="font-bold text-primary text-base">{fmtMoney(Number(o.tong_gia_thue || 0) + Number(o.tien_coc || 0))}</span>
