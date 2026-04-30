@@ -1251,7 +1251,7 @@ function CustomerOrderView({ o, onCancel, onRefresh }: { o: any; onCancel: () =>
         const imgSrc = xe?.hinh_anh?.[0]
           || "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=600&q=75&fm=webp&auto=format";
         return (
-          <div key={chiTiet.id_chitiet || idx} className="flex gap-3">
+          <div key={chiTiet.id_chitiet || idx} className="flex gap-3 items-stretch">
             {/* Left: bike card */}
             <div className="rounded-2xl border border-border bg-card p-4 flex flex-col items-center gap-3 flex-shrink-0" style={{ width: "42%" }}>
               {(o.chi_tiet || []).length > 1 && (
@@ -1270,9 +1270,9 @@ function CustomerOrderView({ o, onCancel, onRefresh }: { o: any; onCancel: () =>
               </div>
             </div>
 
-            {/* Right: dates + locations stacked */}
+            {/* Right: dates + locations stacked, fill full height */}
             <div className="flex-1 min-w-0 flex flex-col gap-3">
-              <div className="rounded-2xl border border-border bg-card px-4 py-3.5 space-y-2.5">
+              <div className="flex-1 rounded-2xl border border-border bg-card px-4 py-3.5 flex flex-col justify-center space-y-2.5">
                 <div className="flex justify-between items-center gap-2">
                   <span className="text-sm text-muted-foreground flex-shrink-0">Ngày nhận:</span>
                   <span className="text-sm font-medium text-foreground text-right">{formatDateTime(chiTiet.ngay_thue)}</span>
@@ -1282,7 +1282,7 @@ function CustomerOrderView({ o, onCancel, onRefresh }: { o: any; onCancel: () =>
                   <span className="text-sm font-medium text-foreground text-right">{formatDateTime(chiTiet.ngay_tra)}</span>
                 </div>
               </div>
-              <div className="rounded-2xl border border-border bg-card px-4 py-3.5 space-y-2.5">
+              <div className="flex-1 rounded-2xl border border-border bg-card px-4 py-3.5 flex flex-col justify-center space-y-2.5">
                 <div className="flex justify-between items-start gap-2">
                   <span className="text-sm text-muted-foreground flex-shrink-0">Nơi nhận:</span>
                   <span className="text-sm font-medium text-foreground text-right leading-snug">{chiTiet.noi_nhan_xe || "—"}</span>
