@@ -1245,84 +1245,83 @@ function CustomerOrderView({ o, onCancel, onRefresh }: { o: any; onCancel: () =>
       {activeCustomerTab === "thong_tin" && (
       <div className="p-5 space-y-4">
 
-      {/* Per-vehicle card: photo left + info right */}
+      {/* Per-vehicle: photo left + dates/locations right */}
       {(o.chi_tiet || []).map((chiTiet: any, idx: number) => {
         const xe = chiTiet.xe;
         const imgSrc = xe?.hinh_anh?.[0]
           || "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=600&q=75&fm=webp&auto=format";
         return (
-          <div key={chiTiet.id_chitiet || idx} className="rounded-2xl border border-border bg-card p-4">
-            {(o.chi_tiet || []).length > 1 && (
-              <p className="text-xs text-muted-foreground mb-3 font-medium">Xe #{idx + 1}</p>
-            )}
-            <div className="flex gap-4">
-              {/* Left: bike photo + name + price */}
-              <div className="flex flex-col items-center w-[130px] flex-shrink-0 gap-2">
-                <div className="w-full aspect-square rounded-xl overflow-hidden bg-secondary/30 flex items-center justify-center">
-                  <img src={imgSrc} alt={xe?.ten_xe || "Xe"} className="w-full h-full object-cover" />
-                </div>
-                <div className="text-center">
-                  <p className="font-bold text-sm text-foreground leading-tight">{xe?.ten_xe || "—"}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{xe?.bien_so || "—"}</p>
-                  <p className="text-sm font-bold text-primary mt-1">
-                    {fmtMoney(Number(chiTiet.gia_thue || xe?.gia_thue || 0))}<span className="font-normal text-muted-foreground text-xs">/ngày</span>
-                  </p>
-                </div>
+          <div key={chiTiet.id_chitiet || idx} className="grid grid-cols-[5fr,7fr] gap-3">
+            {/* Left: bike card */}
+            <div className="rounded-2xl border border-border bg-card p-4 flex flex-col items-center gap-3">
+              {(o.chi_tiet || []).length > 1 && (
+                <p className="text-[10px] text-muted-foreground font-medium self-start">Xe #{idx + 1}</p>
+              )}
+              <div className="w-full rounded-xl overflow-hidden bg-muted" style={{ aspectRatio: "4/3" }}>
+                <img src={imgSrc} alt={xe?.ten_xe || "Xe"} className="w-full h-full object-contain" />
               </div>
+              <div className="text-center space-y-0.5">
+                <p className="font-bold text-sm text-foreground leading-tight">{xe?.ten_xe || "—"}</p>
+                <p className="text-xs text-muted-foreground">{xe?.bien_so || "—"}</p>
+                <p className="text-sm font-bold text-primary pt-1">
+                  {fmtMoney(Number(chiTiet.gia_thue || xe?.gia_thue || 0))}
+                  <span className="font-normal text-muted-foreground text-xs">/ngày</span>
+                </p>
+              </div>
+            </div>
 
-              {/* Right: dates + locations stacked */}
-              <div className="flex-1 flex flex-col gap-2 min-w-0">
-                <div className="rounded-xl border border-border px-3.5 py-3 space-y-1.5">
-                  <div className="flex items-start gap-2 text-sm">
-                    <span className="text-muted-foreground w-[70px] flex-shrink-0 text-xs pt-0.5">Ngày nhận:</span>
-                    <span className="font-medium text-foreground text-xs">{formatDateTime(chiTiet.ngay_thue)}</span>
-                  </div>
-                  <div className="flex items-start gap-2 text-sm">
-                    <span className="text-muted-foreground w-[70px] flex-shrink-0 text-xs pt-0.5">Ngày trả:</span>
-                    <span className="font-medium text-foreground text-xs">{formatDateTime(chiTiet.ngay_tra)}</span>
-                  </div>
+            {/* Right: dates + locations stacked */}
+            <div className="flex flex-col gap-3">
+              <div className="rounded-2xl border border-border bg-card px-4 py-3.5 space-y-2.5">
+                <div className="flex justify-between items-center gap-2">
+                  <span className="text-sm text-muted-foreground flex-shrink-0">Ngày nhận:</span>
+                  <span className="text-sm font-medium text-foreground text-right">{formatDateTime(chiTiet.ngay_thue)}</span>
                 </div>
-                <div className="rounded-xl border border-border px-3.5 py-3 space-y-1.5">
-                  <div className="flex items-start gap-2 text-sm">
-                    <span className="text-muted-foreground w-[70px] flex-shrink-0 text-xs pt-0.5">Nơi nhận:</span>
-                    <span className="font-medium text-foreground text-xs leading-snug">{chiTiet.noi_nhan_xe || "—"}</span>
-                  </div>
-                  <div className="flex items-start gap-2 text-sm">
-                    <span className="text-muted-foreground w-[70px] flex-shrink-0 text-xs pt-0.5">Nơi trả:</span>
-                    <span className="font-medium text-foreground text-xs leading-snug">{chiTiet.noi_tra_xe || "—"}</span>
-                  </div>
+                <div className="flex justify-between items-center gap-2">
+                  <span className="text-sm text-muted-foreground flex-shrink-0">Ngày trả:</span>
+                  <span className="text-sm font-medium text-foreground text-right">{formatDateTime(chiTiet.ngay_tra)}</span>
                 </div>
-                {chiTiet.phu_kien?.length > 0 && (
-                  <div className="rounded-xl border border-border px-3.5 py-3">
-                    <p className="text-xs text-muted-foreground mb-1.5 font-medium">Phụ kiện kèm theo</p>
-                    <div className="space-y-1">
-                      {chiTiet.phu_kien.map((pk: any) => (
-                        <div key={pk.id_phukien} className="flex items-center gap-1.5">
-                          <div className="w-1 h-1 rounded-full bg-muted-foreground/50 flex-shrink-0" />
-                          <span className="text-xs text-foreground">{pk.ten_phu_kien}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
+              <div className="rounded-2xl border border-border bg-card px-4 py-3.5 space-y-2.5">
+                <div className="flex justify-between items-start gap-2">
+                  <span className="text-sm text-muted-foreground flex-shrink-0">Nơi nhận:</span>
+                  <span className="text-sm font-medium text-foreground text-right leading-snug">{chiTiet.noi_nhan_xe || "—"}</span>
+                </div>
+                <div className="flex justify-between items-start gap-2">
+                  <span className="text-sm text-muted-foreground flex-shrink-0">Nơi trả:</span>
+                  <span className="text-sm font-medium text-foreground text-right leading-snug">{chiTiet.noi_tra_xe || "—"}</span>
+                </div>
+              </div>
+              {chiTiet.phu_kien?.length > 0 && (
+                <div className="rounded-2xl border border-border bg-card px-4 py-3.5">
+                  <p className="text-xs text-muted-foreground mb-2 font-medium">Phụ kiện kèm theo</p>
+                  <div className="space-y-1">
+                    {chiTiet.phu_kien.map((pk: any) => (
+                      <div key={pk.id_phukien} className="flex items-center gap-1.5">
+                        <div className="w-1 h-1 rounded-full bg-muted-foreground/50 flex-shrink-0" />
+                        <span className="text-xs text-foreground">{pk.ten_phu_kien}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         );
       })}
 
-      {/* Pricing breakdown */}
-      <div className="rounded-2xl border border-border bg-card px-4 py-3 space-y-2.5">
+      {/* Pricing — flat rows, no card wrapper */}
+      <div className="px-1 space-y-3">
         <div className="flex justify-between items-center text-sm">
           <span className="text-muted-foreground">Giá thuê</span>
-          <span className="font-semibold text-foreground">{fmtMoney(Number(o.tong_gia_thue || 0))}</span>
+          <span className="font-bold text-foreground">{fmtMoney(Number(o.tong_gia_thue || 0))}</span>
         </div>
-        <div className="flex justify-between items-center text-sm">
+        <div className="flex justify-between items-center text-sm pb-3 border-b border-border">
           <span className="text-muted-foreground">Tiền cọc</span>
-          <span className="font-semibold text-foreground">{fmtMoney(Number(o.tien_coc || 0))}</span>
+          <span className="font-bold text-foreground">{fmtMoney(Number(o.tien_coc || 0))}</span>
         </div>
-        <div className="border-t border-border pt-2.5 flex justify-between items-center">
-          <span className="text-sm font-medium text-foreground">Tổng tiền thuê</span>
+        <div className="flex justify-between items-center">
+          <span className="text-sm text-foreground">Tổng tiền thuê</span>
           <span className="font-bold text-primary text-base">{fmtMoney(Number(o.tong_gia_thue || 0) + Number(o.tien_coc || 0))}</span>
         </div>
       </div>
@@ -1393,7 +1392,7 @@ function CustomerOrderView({ o, onCancel, onRefresh }: { o: any; onCancel: () =>
       {o.trang_thai === "dang_thue" && (
         <button
           onClick={() => setShowGiaHan(true)}
-          className="w-full py-3.5 rounded-2xl border border-border bg-card text-foreground text-sm font-semibold hover:bg-secondary/30 transition-colors"
+          className="w-full py-4 rounded-2xl border border-border bg-card text-foreground text-base font-medium hover:bg-secondary/20 active:bg-secondary/40 transition-colors mt-2"
         >
           Gia hạn thuê xe
         </button>
